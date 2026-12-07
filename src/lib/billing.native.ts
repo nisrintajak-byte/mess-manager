@@ -25,7 +25,7 @@ export type BuyResult = 'ok' | 'cancelled' | 'pending' | 'not_configured' | 'err
 
 export const AD_FREE_PRODUCTS = ['mm_adfree_monthly', 'mm_adfree_yearly'];
 export const BILLING_SUPPORTED = Platform.OS === 'android';
-const PACKAGE = 'com.uyoontech.messmanager';
+const PACKAGE = 'com.utplgroup.messmanager';
 
 let started = false;
 let waiting: ((r: BuyResult) => void) | null = null;
