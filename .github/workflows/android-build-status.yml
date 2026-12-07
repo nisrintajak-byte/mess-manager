@@ -37,7 +37,7 @@ jobs:
           for id in $(cat errored.txt); do
             npx --yes eas-cli@latest build:view "$id" --json > view.json 2> view.err || { head -c 400 view.err | tr '\n' ' ' | sed "s/^/::warning title=view error::/"; echo; continue; }
             node -e "const v=JSON.parse(require('fs').readFileSync('view.json','utf8'));for(const u of (v.logFileUrls||v.logFiles||[]))console.log(u)" > urls.txt
-            for u in $(cat urls.txt); do curl -sL "$u" -o part.bin; gunzip -c part.bin 2>/dev/null || cat part.bin; done > log.txt
+            for u in $(cat urls.txt); do curl -sL --compressed "$u" -o part.bin; file part.bin >&2; head -c 16 part.bin | xxd >&2; (gunzip -c part.bin 2>/dev/null || zstd -dc part.bin 2>/dev/null || brotli -dc part.bin 2>/dev/null || (mkdir -p px && tar -xzf part.bin -C px 2>/dev/null && cat px/* px/*/* 2>/dev/null) || cat part.bin); done > log.txt
             echo "log bytes: $(wc -c < log.txt) urls: $(wc -l < urls.txt)"
             node .github/scripts/eas-log-tail.js log.txt
             node -e "const v=JSON.parse(require('fs').readFileSync('view.json','utf8'));console.log(Object.keys(v).join(','));console.log(JSON.stringify(v.error||{}))"
