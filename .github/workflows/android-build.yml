@@ -1,6 +1,6 @@
 name: Android test app
 
-# Builds an installable Android test app (APK) on Expo's servers (EAS Build).
+# Builds an installable Android test app (APK), or with profile=production the Play Store AAB, on Expo's servers (EAS Build).
 # Needs the repository secret EXPO_TOKEN (founder's free Expo account).
 # Trigger: change .github/android-build-request and push (or run manually).
 # The download link appears as a notice on this run and on expo.dev → Builds.
@@ -9,6 +9,12 @@ on:
   push:
     paths: ['.github/android-build-request']
   workflow_dispatch:
+    inputs:
+      profile:
+        description: 'EAS profile: preview = test APK, production = Play Store AAB (real ads)'
+        type: choice
+        options: [preview, production]
+        default: preview
 
 permissions:
   contents: write
@@ -38,5 +44,5 @@ jobs:
           fi
       - name: Start the Android build
         run: |
-          npx --yes eas-cli@latest build -p android --profile preview --non-interactive --no-wait --json > build.json || { cat build.json; exit 1; }
+          npx --yes eas-cli@latest build -p android --profile ${{ inputs.profile || 'preview' }} --non-interactive --no-wait --json > build.json || { cat build.json; exit 1; }
           node -e "const b=JSON.parse(require('fs').readFileSync('build.json','utf8'))[0]||{};console.log('::notice title=Android build::https://expo.dev/accounts/'+(b.project?.ownerAccount?.name||'')+'/projects/'+(b.project?.slug||'mess-manager')+'/builds/'+b.id)"
