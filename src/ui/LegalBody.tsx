@@ -13,7 +13,7 @@ export function LegalBody({ doc, showTitle = false }: { doc: 'privacy' | 'terms'
   return (
     <View>
       {showTitle ? <Text style={styles.title}>{d.title}</Text> : null}
-      <Notice tone="info">{texts.draft}</Notice>
+      {texts.draft ? <Notice tone="info">{texts.draft}</Notice> : null}
       <Meta>{texts.updated}</Meta>
       {d.sections.map((s) => (
         <View key={s.h} style={styles.section}>

@@ -1,5 +1,5 @@
 /**
- * Privacy Policy and Terms (PRD §20). The texts are DRAFTS until a lawyer signs them off.
+ * Privacy Policy and Terms (PRD §20). Final texts (Indian law + GDPR/GCC), 7 Dec 2026.
  * Bump LEGAL_VERSION whenever a text changes in a way users must accept again: everyone is then
  * asked to accept the new version before continuing (consent re-prompt).
  */
@@ -8,7 +8,7 @@ import en from './en.json';
 import hi from './hi.json';
 import ur from './ur.json';
 
-export const LEGAL_VERSION = '2026-10-v5';
+export const LEGAL_VERSION = '2026-12-v6';
 
 export type LegalSection = { h: string; p: string[] };
 export type LegalDoc = { title: string; sections: LegalSection[] };

@@ -28,8 +28,8 @@ def page(doc: str) -> str:
             f'<h2>{html.escape(s["h"])}</h2>' + ''.join(f'<p>{html.escape(p)}</p>' for p in s['p'])
             for s in d['sections'])
         parts.append(f'<section data-lang="{l}" lang="{l}" dir="{"rtl" if l in ("ar", "ur") else "ltr"}" hidden>'
-                     f'<h1>{html.escape(d["title"])}</h1><p class="muted">{html.escape(t["updated"])}</p>'
-                     f'<div class="draft">{html.escape(t["draft"])}</div>{body}</section>')
+                     f'<h1>{html.escape(d["title"])}</h1><p class="muted">{html.escape(t["updated"])}</p>' +
+                     (f'<div class="draft">{html.escape(t["draft"])}</div>' if t["draft"] else '') + f'{body}</section>')
     nav = ''.join(f'<a href="?lang={l}" data-l="{l}" lang="{l}">{NAMES[l]}</a>' for l in LANGS)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

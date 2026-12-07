@@ -1,6 +1,6 @@
 {
-  "draft": "DRAFT for review by a qualified lawyer before launch. Items in [brackets] are still to be filled in.",
-  "updated": "Last updated: 28 October 2026",
+  "draft": "",
+  "updated": "Last updated: 7 December 2026 · Effective from the date you accept it",
   "privacy": {
     "title": "Privacy Policy",
     "sections": [
@@ -9,14 +9,15 @@
         "p": [
           "We collect only what the app needs: your name, email, date of birth and your Room records.",
           "Only approved members of your Room see its records. Your email is shown only to Room Admins.",
-          "Free app with small ads. Your expenses, receipts and Room details are never shared with advertisers. Mess Manager does not hold or move money.",
-          "You can read this policy anytime in the app, download your data, or delete your account."
+          "Free app with small ads. Your expenses, receipts and Room details are never shared with advertisers or sold. Mess Manager does not hold or move money.",
+          "You can read this policy anytime in the app, download your data, withdraw consent or delete your account."
         ]
       },
       {
         "h": "Who we are",
         "p": [
-          "Mess Manager is provided by Uyoon Tech Solutions, a unit of Unifair Trading Pvt. Ltd., India (\"we\"). This policy explains what personal data the app uses, why, and the choices you have."
+          "Mess Manager is provided by Uyoon Tech Solutions, a unit of Unifair Trading Private Limited (CIN U46207MP2025PTC077419), Building No. 17, Star Square, Naharshah Wali Compound, Khajrana, Indore, Madhya Pradesh 452016, India (\"we\", \"us\"). For the purposes of the Digital Personal Data Protection Act, 2023 we are the Data Fiduciary for your personal data.",
+          "This policy is published under the Information Technology Act, 2000, the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011, the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Digital Personal Data Protection Act, 2023 and its Rules. It explains what personal data the app uses, why, and the choices you have."
         ]
       },
       {
@@ -28,45 +29,64 @@
       {
         "h": "Data we collect",
         "p": [
-          "Account: your name, email address, date of birth (to confirm you are 18 or older), password (stored only as a secure hash), language and settings.",
-          "Room data: Rooms you create or join, expenses, splits, settlements, payment records, receipts and payment proofs you upload, disputes, Need Requests and the history of changes.",
-          "Device data: notification tokens, basic technical information needed to run the app, and — in the phone app — the advertising identifier used by the ad network (see Ads)."
+          "Account: your name, email address, date of birth (to confirm you are 18 or older), password (stored only as a secure one-way hash, never readable by us), language and settings.",
+          "Room data: Rooms you create or join, expenses, splits, settlements, payment records, receipts and payment proofs you upload, disputes, Need Requests and the history of changes. We do not ask for, and you must not upload, bank account, card or UPI PINs or passwords.",
+          "Device data: notification tokens, basic technical and error information needed to run and fix the app, and — in the phone app — the advertising identifier used by the ad network (see Ads)."
         ]
       },
       {
         "h": "Why we use it",
         "p": [
-          "To run the service you asked for: keeping your Rooms' records, calculating settlements, sending notifications and statements (contract).",
-          "To keep the service safe and fix problems (legitimate interest).",
-          "To show ads that keep the app free, only with the choices described below (consent where the law requires it)."
+          "With your consent, given when you sign up: to run the service you asked for — keeping your Rooms' records, calculating settlements, sending notifications and statements.",
+          "For legitimate uses allowed by law: to keep the service safe, prevent fraud and misuse, fix problems, and comply with a law, court order or lawful request of a government authority.",
+          "To show ads that keep the app free, only with the choices described under Ads.",
+          "We use your data only for these purposes and collect no more than they need."
         ]
       },
       {
         "h": "Who can see your data",
         "p": [
           "Only approved members of a Room see that Room's records. Your email address is visible only to the Room's Admins; other members see your display name.",
-          "We never share financial data, receipts, Room names or expense details with advertisers, and never use them to target ads.",
-          "We share your data with authorities only when the law requires it, for example a court order."
+          "We do not sell your personal data. We never share financial data, receipts, Room names or expense details with advertisers, and never use them to target ads.",
+          "We disclose data to government agencies, courts or law enforcement only when the law requires it, for example under a court order or a lawful direction under the Information Technology Act, 2000."
         ]
       },
       {
         "h": "Service providers",
         "p": [
-          "We use: Supabase (database, sign-in and file storage), an email service for statements and account emails, Google AdMob for ads in the phone app, and Expo / Google Firebase for push notifications. They process data only on our instructions. Your account and Room data are stored in India (Mumbai). Emails are sent through Resend; Resend, Google and Expo may process the data they handle outside India."
+          "We use: Supabase (database, sign-in and file storage), Resend (account emails and statements), Google AdMob for ads in the phone app, Google Play for subscriptions, and Expo / Google Firebase for push notifications. They process data only on our instructions and under contracts that require them to protect it. Your account and Room data are stored in India (Mumbai). Resend, Google and Expo may process the data they handle outside India, only in countries not restricted by the Government of India."
         ]
       },
       {
         "h": "How long we keep data",
         "p": [
           "Room records are kept for two complete calendar months after the cycle they belong to is settled, then deleted from the live database and removed from backups within 30 days. Seven days before, every member receives the records by email; the emailed PDF is your permanent copy.",
-          "When you delete your account, your sign-in stops immediately; your records stay read-only for two months only for your former Rooms' accounts and disputes, then everything linked to you, including your email address, is deleted."
+          "When you delete your account, your sign-in stops immediately; your records stay read-only for two months only for your former Rooms' accounts and disputes, then everything linked to you, including your email address, is deleted.",
+          "We may keep a minimum record for longer where a law, court order or ongoing investigation requires it, and only for that purpose."
         ]
       },
       {
         "h": "Your rights and choices",
         "p": [
-          "In the app you can download all your data (PDF/JSON), correct your profile, switch ads to non-personalised, and delete your account. Account deletion is also available on our website without the app.",
-          "You can also write to our Grievance Officer: Khizar Yar Khan, support@utplgroup.com. We answer within 30 days."
+          "Under Indian law you have the right to: get a summary of your personal data and how it is used; correct, complete or update it; have it erased; withdraw your consent at any time (as easily as you gave it); nominate another person to exercise these rights if you die or become unable to; and have your grievances redressed.",
+          "In the app you can download all your data (PDF/JSON), correct your profile, switch ads to non-personalised, and delete your account. Account deletion is also available on our website without the app. Withdrawing consent or deleting your account means we can no longer provide the service to you; it does not affect what was done before.",
+          "You also have a duty under the law to give true information and not to file false or frivolous complaints."
+        ]
+      },
+      {
+        "h": "Grievance Officer",
+        "p": [
+          "Grievance Officer: Khizar Yar Khan, Unifair Trading Private Limited, Building No. 17, Star Square, Naharshah Wali Compound, Khajrana, Indore, Madhya Pradesh 452016, India. Email: support@utplgroup.com.",
+          "We acknowledge a complaint within 24 hours and resolve it within 15 days. Requests about your data rights are answered within 30 days at the latest. If you are not satisfied with our answer, you may complain to the Data Protection Board of India."
+        ]
+      },
+      {
+        "h": "Users outside India",
+        "p": [
+          "Mess Manager is offered worldwide and we respect the data protection laws of the countries where our users live, including the EU and UK General Data Protection Regulation (GDPR), Saudi Arabia's Personal Data Protection Law, the UAE Federal Decree-Law No. 45 of 2021, Kuwait's Data Privacy Protection Regulation (CITRA), Qatar Law No. 13 of 2016, Bahrain Law No. 30 of 2018, Oman's Personal Data Protection Law (Royal Decree 6/2022) and similar laws elsewhere. Where a local law gives you more protection than this policy, that law applies to you.",
+          "Legal bases (GDPR and similar laws): we use your data to perform our contract with you (running the service), for our legitimate interests (security, fraud prevention, fixing problems), to meet legal obligations, and with your consent for personalised ads. You can withdraw consent at any time.",
+          "Depending on where you live you may also have the right to restrict or object to processing, to receive your data in a portable format (the JSON download), and to complain to your local data protection authority. Contact our Grievance Officer to use any of these rights; we answer within 30 days (or the shorter time your law requires).",
+          "Your data is stored in India. When it is transferred from your country to India or to our service providers, we use the safeguards your law requires, such as standard contractual clauses or your consent. We do not sell or share your personal data for cross-context behavioural advertising as defined in US state privacy laws."
         ]
       },
       {
@@ -79,19 +99,20 @@
       {
         "h": "Security",
         "p": [
-          "Data is encrypted in transit and at rest; every table is protected so that only Room members can read it; files are stored privately and opened with short-lived links; the history of changes cannot be edited by anyone."
+          "We follow reasonable security practices: data is encrypted in transit and at rest; every table is protected so that only Room members can read it; files are stored privately and opened with short-lived links; access by our staff is limited and logged; the history of changes cannot be edited by anyone.",
+          "If a personal data breach happens, we will inform affected users and the Data Protection Board of India as the law requires. No system is completely secure, so please keep your password private."
         ]
       },
       {
         "h": "Age",
         "p": [
-          "Mess Manager is for people aged 18 or older. We do not knowingly collect data from children."
+          "Mess Manager is for people aged 18 or older. We do not knowingly collect data from children; if we learn that a child has an account, we delete it."
         ]
       },
       {
         "h": "Changes",
         "p": [
-          "If we change this policy in an important way we will ask you to accept the new version in the app."
+          "If we change this policy in an important way we will ask you to accept the new version in the app before you continue. If the English text and a translation differ, the English text prevails."
         ]
       }
     ]
@@ -109,18 +130,25 @@
         ]
       },
       {
+        "h": "Agreement",
+        "p": [
+          "These Terms are an agreement between you and Unifair Trading Private Limited (CIN U46207MP2025PTC077419), Indore, Madhya Pradesh, India, which runs Mess Manager through its unit Uyoon Tech Solutions (\"we\", \"us\"). By creating an account or using the app you accept these Terms and the Privacy Policy. If you do not accept them, do not use the app.",
+          "These Terms are an electronic record under the Information Technology Act, 2000 and the rules made under it, and are published under Rule 3(1) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021. They need no physical or digital signature."
+        ]
+      },
+      {
         "h": "The service",
         "p": [
-          "Mess Manager is a record-keeping tool only. It does not hold, transfer or process money and is not a bank, wallet or payment service.",
+          "Mess Manager is a record-keeping tool only. It does not hold, transfer or process money and is not a bank, wallet, payment system or financial adviser.",
           "Expenses, shares, settlements and payments recorded in the app are informal notes among Room members. They are not a legally binding contract or a guarantee that anyone owes or has paid money. The app does the arithmetic, but it cannot check that what users enter is correct.",
-          "The app is continually improving. Some features may not always work as planned, and we may change, limit or stop a feature. Before we close the service we will give notice so you can download your records."
+          "The app is continually improving. Some features may not always work as planned, and we may change, limit, suspend or stop a feature or the service at any time. Before we close the service we will give notice so you can download your records."
         ]
       },
       {
         "h": "Who can use it",
         "p": [
-          "You must be 18 or older, give true information about yourself, and be allowed to use such a service under the laws that apply to you. You may not open a new account if we closed your earlier one for breaking these Terms.",
-          "You are responsible for keeping your password and phone secure. Tell us at once if you think someone else has used your account."
+          "You must be 18 or older and competent to contract under the Indian Contract Act, 1872, give true information about yourself, and be allowed to use such a service under the laws that apply to you. You may not open a new account if we closed your earlier one for breaking these Terms.",
+          "You are responsible for keeping your password and phone secure and for everything done through your account. Tell us at once if you think someone else has used your account."
         ]
       },
       {
@@ -134,16 +162,17 @@
         "p": [
           "You are responsible for everything you add: names, descriptions, comments, photos, receipts and payment proofs. Do not add anything that:",
           "• you have no right to share, or that exposes another person's private information (for example ID cards, bank details or phone numbers) to harass, blackmail or target them;",
-          "• is false or misleading, including pretending to be someone else;",
-          "• is obscene, sexual, abusive, threatening or hateful towards any person or group, for any reason such as religion, caste, race, nationality, gender, disability or age;",
-          "• is illegal or promotes illegal activity, or is spam, a pyramid scheme or other promotion.",
-          "We do not check every entry, but we may remove content or limit an account that breaks these rules or the law."
+          "• is false or misleading, including pretending to be someone else, or infringes any patent, trademark, copyright or other right;",
+          "• is obscene, sexual, harmful to children, abusive, defamatory, threatening or hateful towards any person or group, for any reason such as religion, caste, race, nationality, gender, disability or age;",
+          "• threatens the unity, integrity, defence, security or sovereignty of India, friendly relations with other countries or public order, or incites any offence;",
+          "• contains software viruses or code meant to damage or interrupt any system, or is illegal or promotes illegal activity, or is spam, a pyramid scheme or other promotion.",
+          "We do not check every entry, but we may remove content or suspend or close an account that breaks these rules or the law, and we act on court orders and lawful government directions within the time the law requires. We remind users of these rules at least once a year."
         ]
       },
       {
         "h": "Disputes between members",
         "p": [
-          "Uyoon Tech Solutions is not a party to any dispute between members. The in-app dispute feature is a convenience only."
+          "We are not a party to any dispute between members and have no duty to resolve one. The in-app dispute feature is a convenience only."
         ]
       },
       {
@@ -155,33 +184,67 @@
       {
         "h": "Acceptable use",
         "p": [
-          "Use the app only for its purpose and within the law. No illegal transactions, fraud, money laundering, gambling pools, harassment or abuse, and no attempts to break, overload or get around the app's security.",
-          "If an account misuses the service, we may suspend or close it. Where it is safe and lawful, we will tell you why and give you a chance to respond and to download your records."
+          "Use the app only for its purpose and within the law. No illegal transactions, fraud, money laundering, gambling pools, harassment or abuse, and no attempts to copy, reverse-engineer, break, overload or get around the app's security.",
+          "If an account misuses the service, we may suspend or close it without notice. Where it is safe and lawful, we will tell you why and give you a chance to respond and to download your records."
+        ]
+      },
+      {
+        "h": "Our rights in the app",
+        "p": [
+          "The app, its name, logo, design and software belong to Unifair Trading Private Limited. We give you a personal, limited, non-transferable right to use the app for its purpose; nothing else is licensed to you.",
+          "Your content stays yours. You allow us to store, copy and display it only as needed to run the service for you and your Room members."
         ]
       },
       {
         "h": "No warranty and limited liability",
         "p": [
-          "The service is provided \"as is\" and \"as available\". We do our best, but we do not promise that it will be error-free or always available.",
-          "To the maximum extent permitted by law we are not liable for losses caused by what users enter, by disagreements between members, by user error, network failure or third-party services, or for indirect losses. Nothing in these Terms limits liability that the law does not allow us to limit."
+          "The service is provided \"as is\" and \"as available\", without any warranty, express or implied. We do our best, but we do not promise that it will be error-free, secure or always available.",
+          "To the maximum extent permitted by law we are not liable for losses caused by what users enter, by disagreements or money matters between members, by user error, network failure or third-party services, or for any indirect, incidental or consequential loss, or loss of profit or data.",
+          "Our total liability to you for any claim about the app is limited to the amount you paid us for Mess Manager Plus in the 12 months before the claim, or INR 1,000 if you paid nothing. Nothing in these Terms limits liability that the law does not allow us to limit."
+        ]
+      },
+      {
+        "h": "Indemnity",
+        "p": [
+          "You agree to compensate us, our directors and staff for any claim, loss or cost (including reasonable legal fees) caused by your content, your breach of these Terms or the law, or your dealings with other members."
         ]
       },
       {
         "h": "Free plan and Mess Manager Plus",
         "p": [
-          "Mess Manager is free to use. On the free plan an account can be in up to 2 Rooms at a time, counting Rooms it created, Rooms it joined and join requests still waiting for approval; Rooms you left or were removed from do not count. Mess Manager Plus is a monthly or yearly subscription through Google Play that removes ads on all your devices and raises the limit to 10 Rooms. Price, renewal and cancellation are handled by Google Play under its terms; you can cancel anytime in Google Play and keep Plus for the period you paid for. Refunds follow Google Play's policy. If Plus ends while you are in more than 2 Rooms, you keep those Rooms and all their records, but you cannot create or join another one until you are below the limit."
+          "Mess Manager is free to use. On the free plan an account can be in up to 2 Rooms at a time, counting Rooms it created, Rooms it joined and join requests still waiting for approval; Rooms you left or were removed from do not count. Mess Manager Plus is a monthly or yearly subscription through Google Play that removes ads on all your devices and raises the limit to 10 Rooms. Price, taxes, renewal and cancellation are handled by Google Play under its terms; you can cancel anytime in Google Play and keep Plus for the period you paid for. Refunds follow Google Play's policy. If Plus ends while you are in more than 2 Rooms, you keep those Rooms and all their records, but you cannot create or join another one until you are below the limit."
         ]
       },
       {
-        "h": "Governing law",
+        "h": "Ending your use",
         "p": [
-          "These Terms are governed by the laws of India; courts of Indore (Madhya Pradesh) have jurisdiction. Your mandatory local consumer rights are not affected."
+          "You can stop using the app and delete your account at any time. We may suspend or end your access if you break these Terms, if the law requires it, or if we stop the service. Sections that by their nature should survive (such as liability, indemnity and governing law) continue after your account ends."
+        ]
+      },
+      {
+        "h": "Events beyond our control",
+        "p": [
+          "We are not responsible for any delay or failure caused by events beyond our reasonable control, such as natural disasters, epidemics, war, government action, power or internet failure, or failure of a service provider."
+        ]
+      },
+      {
+        "h": "Governing law and disputes",
+        "p": [
+          "These Terms are governed by the laws of India.",
+          "Please contact our Grievance Officer first; most problems can be solved quickly. Any dispute that is not solved within 30 days shall be settled by arbitration under the Arbitration and Conciliation Act, 1996 by a sole arbitrator appointed by mutual agreement or, failing that, as provided in that Act. The seat and venue of arbitration is Indore, Madhya Pradesh, and the language is English.",
+          "Subject to this, the courts at Indore, Madhya Pradesh have exclusive jurisdiction. If you are a consumer living outside India, you also keep the protection of the mandatory laws of your country, and you may bring a claim in the courts of your country where that law gives you this right. Your mandatory consumer rights under the Consumer Protection Act, 2019 or the law of your country are not affected."
+        ]
+      },
+      {
+        "h": "Grievances and contact",
+        "p": [
+          "Grievance Officer: Khizar Yar Khan, support@utplgroup.com, Building No. 17, Star Square, Naharshah Wali Compound, Khajrana, Indore, Madhya Pradesh 452016, India. We acknowledge a complaint within 24 hours and resolve it within 15 days. Legal notices must be sent to this address."
         ]
       },
       {
         "h": "Other legal points",
         "p": [
-          "If any part of these Terms is found invalid, the rest still applies and the invalid part is replaced by a valid one as close as possible to its purpose. If we do not enforce a term at once, we do not give up the right to enforce it later. These Terms and the Privacy Policy are the whole agreement between you and us about the app."
+          "If any part of these Terms is found invalid, the rest still applies and the invalid part is replaced by a valid one as close as possible to its purpose. If we do not enforce a term at once, we do not give up the right to enforce it later. You may not transfer your rights under these Terms; we may transfer ours to a group company or a successor of the business. These Terms and the Privacy Policy are the whole agreement between you and us about the app. If the English text and a translation differ, the English text prevails."
         ]
       },
       {
