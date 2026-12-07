@@ -39,6 +39,7 @@ jobs:
             node -e "const v=JSON.parse(require('fs').readFileSync('view.json','utf8'));for(const u of (v.logFileUrls||v.logFiles||[]))console.log(u)" > urls.txt
             for u in $(cat urls.txt); do curl -sL "$u"; done > log.txt
             echo "log bytes: $(wc -c < log.txt) urls: $(wc -l < urls.txt)"
+            node .github/scripts/eas-log-tail.js log.txt
             node -e "const v=JSON.parse(require('fs').readFileSync('view.json','utf8'));console.log(Object.keys(v).join(','));console.log(JSON.stringify(v.error||{}))"
             grep -A12 -E 'What went wrong|FAILURE: Build failed' log.txt | head -n 40 | cut -c1-300 | sed "s/^/::warning title=gradle ${id:0:8}::/"
             grep -iE 'npm (error|err)|ERESOLVE|error|failed' log.txt | grep -v 'level\":30' | tail -n 25 | cut -c1-300 | sed "s/^/::warning title=log ${id:0:8}::/"
