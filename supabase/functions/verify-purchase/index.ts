@@ -7,7 +7,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 
-const PACKAGE = 'com.uyoontech.messmanager';
+const PACKAGE = 'com.utplgroup.messmanager';
 const PRODUCTS = new Set(['mm_adfree_monthly', 'mm_adfree_yearly']);
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {

@@ -10,7 +10,7 @@ Use this when the Play Console account exists (needs D-U-N-S). Rules: no flags, 
 | Field | Value |
 |---|---|
 | App name (max 30) | **Mess Manager** |
-| Package | `com.uyoontech.messmanager` |
+| Package | `com.utplgroup.messmanager` |
 | Developer name | Uyoon Tech Solutions (Unifair Trading Pvt. Ltd.) |
 | Category | **Finance** (alternative: Productivity) |
 | Tags | Budgeting, Expense tracking |

@@ -23,7 +23,7 @@ export const SUPPORT_EMAIL = 'support@utplgroup.com';
 
 /** "Rate Mess Manager" appears in Me once the Play Store listing is public. */
 export const PLAY_LISTING_LIVE = false;
-export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.uyoontech.messmanager';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.utplgroup.messmanager';
 
 /** Link sent in Room invitations: the app's Google Play page (founder 2026-12-17). */
 export const INVITE_APP_LINK = PLAY_STORE_URL;

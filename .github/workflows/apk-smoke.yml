@@ -35,10 +35,10 @@ jobs:
           script: |
             adb install -r app.apk
             adb logcat -c
-            adb shell monkey -p com.uyoontech.messmanager -c android.intent.category.LAUNCHER 1
+            adb shell monkey -p com.utplgroup.messmanager -c android.intent.category.LAUNCHER 1
             sleep 45
             adb logcat -d > logcat.txt || true
-            adb shell pidof com.uyoontech.messmanager && echo "::notice title=app::still running after 45s" || echo "::error title=app::not running (crashed)"
+            adb shell pidof com.utplgroup.messmanager && echo "::notice title=app::still running after 45s" || echo "::error title=app::not running (crashed)"
             grep -A80 "FATAL EXCEPTION" logcat.txt | grep -E "Caused by|FATAL|RuntimeException|Exception:" | head -12 | cut -c60-400 | tr '\n' '~' | sed 's/^/::warning title=causes::/'; echo
             grep -A80 "FATAL EXCEPTION" logcat.txt | grep -E "at (androidx\.work|androidx\.room|com\.google|expo|com\.uyoon)" | head -12 | cut -c60-300 | tr '\n' '~' | sed 's/^/::warning title=frames::/'; echo
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
