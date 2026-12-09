@@ -1,0 +1,111 @@
+name: Database backup
+
+# Nightly backup of the Supabase database. How it works and how to restore: docs/BACKUP.md
+#   1. pg_dump takes a full, read-only backup (nothing in the database is changed).
+#   2. The backup is restored into an empty throwaway database to prove it works.
+#      If any table or row is missing, the job fails and GitHub emails you.
+#   3. The backup is encrypted with BACKUP_PASSPHRASE (gpg, AES256) and kept as an
+#      artifact of the run for 30 days.
+
+on:
+  schedule:
+    # 22:00 UTC = 1:00 AM in Kuwait/Saudi Arabia (UTC+3) = 2:00 AM in the UAE (UTC+4).
+    # GitHub may start scheduled runs a few minutes late.
+    - cron: '0 22 * * *'
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+env:
+  # Supabase's own Postgres build, used for the test restore. Its major version must match
+  # the database (the job says so if it does not). Database version: Supabase dashboard >
+  # Settings > Infrastructure. Image tags: https://hub.docker.com/r/supabase/postgres/tags
+  RESTORE_TEST_IMAGE: supabase/postgres:17.6.1.147
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check repository is private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "::warning title=Public repository::This repository is public. Anyone signed in to GitHub can download the backup file. It is encrypted, so keep BACKUP_PASSPHRASE long and secret. See docs/BACKUP.md."
+          fi
+
+      - name: Check secrets
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          ok=1
+          if [ -z "$BACKUP_DATABASE_URL" ]; then
+            echo "::error title=Missing secret::Add the BACKUP_DATABASE_URL secret (see docs/BACKUP.md)."; ok=0
+          fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then
+            echo "::error title=Missing secret::Add the BACKUP_PASSPHRASE secret, at least 16 characters (see docs/BACKUP.md)."; ok=0
+          fi
+          [ "$ok" = 1 ]
+          # Hide the database password in logs even if it shows up on its own.
+          pw=$(python3 -c 'import os, urllib.parse as u; print(u.unquote(u.urlsplit(os.environ["BACKUP_DATABASE_URL"]).password or ""))')
+          [ -z "$pw" ] || echo "::add-mask::$pw"
+
+      - name: Back up database (read-only)
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: scripts/backup/db-backup.sh "$RUNNER_TEMP/db-backup"
+
+      - name: Test restore into an empty database
+        run: scripts/backup/db-restore-test.sh "$RUNNER_TEMP/db-backup"
+
+      - name: Encrypt backup
+        id: encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          name="mess-manager-db-$(date -u +%Y-%m-%d)-run${GITHUB_RUN_NUMBER}"
+          file="$RUNNER_TEMP/upload/$name.tar.gz.gpg"
+          mkdir -p "$RUNNER_TEMP/upload"
+          tar -C "$RUNNER_TEMP" -czf - db-backup \
+            | gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 \
+                  --symmetric --cipher-algo AES256 --output "$file" 3<<<"$BACKUP_PASSPHRASE"
+          # Prove the encrypted file opens with the passphrase before keeping it.
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$file" 3<<<"$BACKUP_PASSPHRASE" \
+            | tar -tzf - | grep -q '^db-backup/data.sql$'
+          cp "$RUNNER_TEMP/db-backup/manifest.txt" "$RUNNER_TEMP/manifest.txt"
+          rm -rf "$RUNNER_TEMP/db-backup"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Keep backup for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.encrypt.outputs.name }}
+          path: ${{ runner.temp }}/upload/*.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          m="$RUNNER_TEMP/manifest.txt"
+          {
+            echo "### Database backup OK"
+            echo "- File: \`${{ steps.encrypt.outputs.name }}.tar.gz.gpg\` (encrypted, kept 30 days)"
+            echo "- Test restore: passed"
+            echo "- App tables: $(sed -n 's/^app_tables=//p' "$m"), rows: $(sed -n 's/^total_rows=//p' "$m")"
+            echo "- Database: PostgreSQL $(sed -n 's/^server_version=//p' "$m"), $(sed -n 's/^pg_dump=//p' "$m")"
+            echo "- How to restore: docs/BACKUP.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove unencrypted files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/db-backup" "$RUNNER_TEMP/upload"
