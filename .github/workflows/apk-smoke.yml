@@ -48,6 +48,7 @@ jobs:
         if: always()
         with:
           name: apk-smoke
+          retention-days: 7
           path: |
             logcat.txt
             screen.png
