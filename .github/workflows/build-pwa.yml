@@ -1,0 +1,62 @@
+name: Build web app (PWA)
+
+# Rebuilds the browser / iPhone version of Mess Manager that the website serves at
+#   https://tech.utplgroup.com/mess-manager/app/
+# It builds the app code from the chosen branch (default: the launch branch, the same code as the
+# Android app), turns it into an installable PWA (scripts/pwa/make-pwa.mjs) and puts it in
+# website/tech/mess-manager/app on a new branch. Open a pull request from that branch into main;
+# Vercel publishes the website when it is merged.
+#
+# Run: Actions → Build web app (PWA) → Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: App code branch to build
+        default: version/v1.0-launch
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the web app
+        working-directory: app
+        run: |
+          npm ci
+          node -e "const f='app.json';const a=require('./'+f);a.expo.experiments={...(a.expo.experiments||{}),baseUrl:'/mess-manager/app'};require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+          npx expo export --platform web --output-dir ../pwa
+      - name: Make it a PWA
+        run: node site/scripts/pwa/make-pwa.mjs pwa /mess-manager/app
+      - name: Put it on a branch
+        working-directory: site
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          rm -rf website/tech/mess-manager/app
+          cp -r ../pwa website/tech/mess-manager/app
+          sha=$(git -C ../app rev-parse --short HEAD)
+          branch="pwa/update-$(date +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A website/tech/mess-manager/app
+          if git diff --cached --quiet; then echo "::notice::Web app is already up to date"; exit 0; fi
+          git commit -m "website: rebuild web app (PWA) from $REF @ $sha"
+          git push -u origin "$branch"
+          echo "::notice title=Open a pull request::https://github.com/${{ github.repository }}/compare/main...$branch?expand=1"

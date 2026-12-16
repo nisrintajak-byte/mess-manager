@@ -1,0 +1,66 @@
+{
+  "redirects": [
+    {
+      "source": "/mess-manager/app",
+      "destination": "/mess-manager/app/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/mess-manager/app/:path*",
+      "destination": "/mess-manager/app/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/mess-manager/app/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/mess-manager/app/"
+        }
+      ]
+    },
+    {
+      "source": "/mess-manager/app/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/mess-manager/app/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/mess-manager/app/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    },
+    {
+      "source": "/mess-manager/app/_expo/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
