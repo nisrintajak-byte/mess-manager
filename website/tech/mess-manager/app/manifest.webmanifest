@@ -1,0 +1,37 @@
+{
+  "id": "/mess-manager/app/",
+  "name": "Mess Manager",
+  "short_name": "Mess Manager",
+  "description": "Shared expenses for rooms, flats and messes. Every expense, payment and settlement is visible to all members.",
+  "start_url": "/mess-manager/app/",
+  "scope": "/mess-manager/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A2233",
+  "theme_color": "#184670",
+  "categories": [
+    "finance",
+    "productivity",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/mess-manager/app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mess-manager/app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mess-manager/app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
