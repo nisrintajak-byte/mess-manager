@@ -1,9 +1,16 @@
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  DefaultTheme,
+  getPathFromState,
+  getStateFromPath,
+  type LinkingOptions,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { useAuth } from '../auth/AuthProvider';
 import i18n, { isRtlLanguage } from '../i18n';
@@ -63,7 +70,38 @@ const navTheme = () => ({
   },
 });
 
-const linking = { prefixes: [Linking.createURL('/')] };
+/**
+ * On the web the app lives under a base path (e.g. /mess-manager/app). Screen paths are kept
+ * under it, so the address bar shows /mess-manager/app/Room and a refresh or a home-screen
+ * launch stays inside the app instead of landing on the website's 404 page.
+ */
+const webBase =
+  Platform.OS === 'web'
+    ? ((Constants.expoConfig?.experiments as { baseUrl?: string } | undefined)?.baseUrl ?? '').replace(
+        /\/$/,
+        '',
+      )
+    : '';
+
+function stripBase(path: string): string {
+  if (!webBase) return path;
+  if (path === webBase) return '/';
+  if (path.startsWith(webBase + '/') || path.startsWith(webBase + '?')) {
+    const rest = path.slice(webBase.length);
+    return rest.startsWith('/') ? rest : '/' + rest;
+  }
+  return path;
+}
+
+const linking: LinkingOptions<AppStackParamList> = {
+  prefixes: [Linking.createURL('/')],
+  ...(webBase
+    ? {
+        getStateFromPath: (path, options) => getStateFromPath(stripBase(path), options),
+        getPathFromState: (state, options) => webBase + getPathFromState(state, options),
+      }
+    : {}),
+};
 
 type ProfileCheck = { id: string; state: 'incomplete' | 'outdated' | 'ok' };
 /** Kept across redraws (language/theme change) so the check does not run again. */
