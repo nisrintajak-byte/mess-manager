@@ -139,4 +139,5 @@ jobs:
         if: always()
         with:
           name: live-site-screenshots
+          retention-days: 7
           path: '*.png'
