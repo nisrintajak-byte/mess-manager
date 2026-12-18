@@ -141,25 +141,38 @@ async function sendToApp(notificationId: string, job: any, msg: { title: string;
                 : 'default',
         },
   );
+  // Projects with Expo "enhanced push security" need an access token (Edge Function secret).
+  const expoToken = Deno.env.get('EXPO_ACCESS_TOKEN');
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (expoToken) headers.Authorization = `Bearer ${expoToken}`;
+  const errors: string[] = [];
+  let ok = 0;
   try {
     const res = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers,
       body: JSON.stringify(messages),
     });
     const out = (await res.json().catch(() => ({}))) as {
-      data?: { status?: string; details?: { error?: string } }[];
+      data?: { status?: string; message?: string; details?: { error?: string } }[];
+      errors?: { code?: string; message?: string }[];
     };
-    let ok = 0;
-    for (const [i, ticket] of (out.data ?? []).entries()) {
+    if (!res.ok || out.errors?.length)
+      errors.push(`http ${res.status}: ${(out.errors ?? []).map((e) => `${e.code} ${e.message}`).join('; ')}`);
+    for (const [i, ticket] of (Array.isArray(out.data) ? out.data : []).entries()) {
       if (ticket.status === 'ok') ok++;
-      else if (ticket.details?.error === 'DeviceNotRegistered')
-        await db.rpc('push_token_gone', { p_token: tokens[i] });
+      else {
+        errors.push(`${ticket.details?.error ?? 'error'}: ${ticket.message ?? ''}`);
+        if (ticket.details?.error === 'DeviceNotRegistered')
+          await db.rpc('push_token_gone', { p_token: tokens[i] });
+      }
     }
-    return ok;
-  } catch {
-    return 0;
+  } catch (e) {
+    errors.push(`fetch failed: ${String(e)}`);
   }
+  // Without this, a failed phone push left no trace anywhere (Need alert silent, 2026-12-18).
+  if (errors.length) console.warn(`expo push ${notificationId} (${job.kind}): ${errors.join(' | ')}`);
+  return errors.length ? { ok, errors } : ok;
 }
 
 Deno.serve(async (req) => {

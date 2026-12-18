@@ -41,7 +41,7 @@ export function NeedsScreen({ navigation, route }: Props) {
   const { data, loading, reload } = useLoader(async () => {
     const [members, needs] = await Promise.all([api.members(roomId), api.needs(roomId)]);
     return { members, needs };
-  }, roomId);
+  }, roomId, 15000);
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
