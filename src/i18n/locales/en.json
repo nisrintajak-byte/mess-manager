@@ -584,6 +584,7 @@
   },
   "reauth": {
     "title": "Confirm it's you",
+    "googleBody": "Sign in with Google again to continue.",
     "passwordBody": "Enter your password to continue.",
     "pinBody": "Enter your App Lock PIN to continue.",
     "noMethod": "This account has no password. Set up App Lock in Preferences first.",

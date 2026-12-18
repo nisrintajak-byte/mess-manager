@@ -10,10 +10,11 @@ export const TESTING_MODE = false;
 export const PASSWORD_MIN_LENGTH = TESTING_MODE ? 6 : 8;
 
 /**
- * Google Sign-In button. Turn on once the Google Cloud OAuth client is created and the Google
- * provider is enabled in Supabase (Authentication → Providers → Google).
+ * "Continue with Google" on the login and signup screens (founder request 2026-12-18: many
+ * people do not understand the email verification link). Needs the Google Cloud OAuth client
+ * and the Google provider enabled in Supabase (Authentication → Providers → Google).
  */
-export const GOOGLE_SIGNIN_ENABLED = false;
+export const GOOGLE_SIGNIN_ENABLED = true;
 
 /**
  * Contact support (founder 2026-10-23: use the Grievance Officer's address until the company
