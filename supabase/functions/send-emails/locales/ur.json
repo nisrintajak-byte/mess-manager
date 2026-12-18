@@ -179,9 +179,20 @@
   "k_room_deleted": "{{name}} نے کمرہ {{room}} حذف کر دیا",
   "k_retention_reminder": "{{room}} کے {{from}} – {{to}} کے ریکارڈ {{deleteOn}} کو حذف ہوں گے۔ ابھی اپنی رپورٹس ڈاؤن لوڈ کریں۔",
   "k_payment_reminder": "یاد دہانی: {{room}} ({{from}} – {{to}}) کے لیے {{amount}} ادا کریں، آخری تاریخ {{due}}۔ ادائیگی کے بعد ایپ میں \"ادا کر دیا\" لگائیں۔",
-  "k_confirm_reminder": "{{room}} میں {{count}} ادائیگیاں آپ کی تصدیق کا انتظار کر رہی ہیں۔"
+  "k_confirm_reminder": "{{room}} میں {{count}} ادائیگیاں آپ کی تصدیق کا انتظار کر رہی ہیں۔",
+  "k_auto_settle_changed": "{{by}} نے {{room}} کا خودکار حساب مقرر کیا: {{mode}}",
+  "k_settlement_auto": "{{room}} کا خودکار حساب تیار ({{from}} – {{to}}): {{result}} · آخری تاریخ {{due}}"
  },
  "app": {
   "name": "میس مینیجر"
+ },
+ "room": {
+  "cycle_daily": "روزانہ",
+  "cycle_weekly": "ہفتہ وار",
+  "cycle_biweekly": "ہر 2 ہفتے",
+  "cycle_monthly": "ماہانہ"
+ },
+ "auto": {
+  "off": "بند"
  }
 }

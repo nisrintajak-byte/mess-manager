@@ -21,11 +21,12 @@ import {
   Title,
 } from '../ui/components';
 import { requireReauth } from '../lib/reauth';
+import { AutoSettleCard } from '../ui/AutoSettleCard';
 import { confirm } from '../ui/hooks';
 import { colors, font, space, themedStyles } from '../ui/theme';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'RoomSettings'>;
-const KINDS: CycleKind[] = ['daily', 'weekly', 'monthly'];
+const KINDS: CycleKind[] = ['daily', 'weekly', 'biweekly', 'monthly'];
 
 export function RoomSettingsScreen({ navigation, route }: Props) {
   const { roomId } = route.params;
@@ -116,6 +117,8 @@ export function RoomSettingsScreen({ navigation, route }: Props) {
       <Title>{t('settings.title')}</Title>
       <Spacer />
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
+      {/* one tap, saved right away; keeps the cycle choice below in step */}
+      <AutoSettleCard roomId={roomId} isAdmin onChanged={(i) => i.mode !== 'off' && setKind(i.mode)} />
       <Field label={t('settings.name')} value={name} onChangeText={setName} maxLength={80} />
 
       <Label>{t('room.country')}</Label>

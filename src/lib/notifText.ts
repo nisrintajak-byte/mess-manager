@@ -35,7 +35,13 @@ export function notificationText(n: AppNotification, t: TFunction): string {
           ? t('settlement.toPay', { amount: formatMoney(-net, cur, dec) })
           : t('settlement.toReceive', { amount: formatMoney(net, cur, dec) });
   }
+  if (n.kind === 'auto_settle_changed') {
+    const mode = str(p.mode);
+    vars.mode = mode === 'off' ? t('auto.off') : t(`room.cycle_${mode}`);
+  }
   if (n.kind === 'dispute_resolved') vars.outcome = t(`flag.s_${str(p.outcome)}`).toLowerCase();
   if (n.kind === 'dispute_raised') vars.reason = t(`flag.r_${str(p.reason)}`);
-  return t(`inbox.k_${n.kind}`, { ...vars, defaultValue: t('inbox.k_other') });
+  // an automatic settlement keeps its kind (pinning, reminders) but has its own wording
+  const key = n.kind === 'settlement_generated' && p.auto === true ? 'settlement_auto' : n.kind;
+  return t(`inbox.k_${key}`, { ...vars, defaultValue: t('inbox.k_other') });
 }

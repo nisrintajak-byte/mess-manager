@@ -18,11 +18,28 @@ export interface Room {
   settlement_cycle: CycleKind;
   pending_time_zone: string | null;
   pending_settlement_cycle: CycleKind | null;
+  /** automatic settlement at 10 PM Room time on each period's last day */
+  auto_settle?: boolean;
   join_code: string;
   created_at: string;
 }
 
-export type CycleKind = 'daily' | 'weekly' | 'monthly';
+export type CycleKind = 'daily' | 'weekly' | 'biweekly' | 'monthly';
+
+export type AutoSettleMode = 'off' | CycleKind;
+
+export interface AutoSettleInfo {
+  mode: AutoSettleMode;
+  /** the Room's current period length (a new length may wait for the next period) */
+  current_kind: CycleKind;
+  /** next automatic settlement day (Room time), null when off */
+  next_on: string | null;
+  /** always 22:00 Room time */
+  at: string;
+  time_zone: string;
+  /** only from setAutoSettle: 'saved' or 'effective_next_cycle:YYYY-MM-DD' */
+  result?: string;
+}
 
 export interface Cycle {
   id: string;
@@ -839,6 +856,14 @@ const rawApi = {
 
   async deleteMyAccount(): Promise<void> {
     unwrap(await supabase.rpc('delete_my_account'));
+  },
+
+  async autoSettleInfo(roomId: string): Promise<AutoSettleInfo> {
+    return unwrap(await supabase.rpc('auto_settle_info', { p_room: roomId })) as AutoSettleInfo;
+  },
+
+  async setAutoSettle(roomId: string, mode: AutoSettleMode): Promise<AutoSettleInfo> {
+    return unwrap(await supabase.rpc('set_auto_settle', { p_room: roomId, p_mode: mode })) as AutoSettleInfo;
   },
 
   async deleteRoom(roomId: string): Promise<void> {

@@ -71,10 +71,15 @@ export function pushText(kind: string, p: Record<string, unknown>, lang: string)
           ? t('settlement.toPay', { amount: `${cur} ${minorToDecimal(-net, dec)}` })
           : t('settlement.toReceive', { amount: `${cur} ${minorToDecimal(net, dec)}` });
   }
+  if (kind === 'auto_settle_changed') {
+    const mode = str(p.mode);
+    vars.mode = mode === 'off' ? t('auto.off') : t(`room.cycle_${mode}`);
+  }
   if (kind === 'dispute_resolved') vars.outcome = t(`flag.s_${str(p.outcome)}`).toLowerCase();
   if (kind === 'dispute_raised') vars.reason = t(`flag.r_${str(p.reason)}`);
-  let body = t(`inbox.k_${kind}`, vars);
-  if (body === `inbox.k_${kind}`) body = t('inbox.k_other');
+  const key = kind === 'settlement_generated' && p.auto === true ? 'settlement_auto' : kind;
+  let body = t(`inbox.k_${key}`, vars);
+  if (body === `inbox.k_${key}`) body = t('inbox.k_other');
   return { title: vars.room || t('app.name'), body, dir: RTL_LANGS.has(lang) ? 'rtl' : 'ltr', lang };
 }
 

@@ -129,6 +129,8 @@
       "title": "Creating a settlement",
       "steps": [
         "In the Room, on the cycle card tap \"Generate settlement\".",
+        "Automatic settlement: Room details (or Room settings) → \"Automatic settlement\" → tap Off, Weekly, Every 2 weeks or Monthly. It saves at once.",
+        "On the last day of each period, at 10 PM Room time (the Room's country), the settlement is created for everyone and every member gets a notification. Entries for that day added after 10 PM go to the next period.",
         "Choose the last day it covers: the cycle end, yesterday, or any day you type. Expenses after that day move to the next cycle.",
         "The settled cycle is locked: nobody can add, edit or delete its expenses. A later correction is made with an adjustment.",
         "You see who has seen the settlement (Delivered / Seen / Acknowledged)."
