@@ -1,14 +1,17 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { Alert, AppState, Platform } from 'react-native';
 
 import { loadOutbox, pendingCount } from '../lib/outbox';
 
 /**
  * Load data when the screen gains focus; exposes reload for pull-to-refresh.
  * `key` identifies the data (e.g. a room id): a new key reloads.
+ * `liveMs`: while the screen is open, also refresh quietly every `liveMs`, when the app comes back
+ * to the front, and when a phone notification arrives (inbox stayed stale until reopened).
  */
-export function useLoader<T>(load: () => Promise<T>, key = '') {
+export function useLoader<T>(load: () => Promise<T>, key = '', liveMs = 0) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +38,24 @@ export function useLoader<T>(load: () => Promise<T>, key = '') {
   useFocusEffect(
     useCallback(() => {
       void reload();
-    }, [reload]),
+      if (!liveMs) return undefined;
+      const quiet = () => {
+        loadRef.current().then(
+          (d) => setData(d),
+          () => undefined,
+        );
+      };
+      const timer = setInterval(quiet, liveMs);
+      const app = AppState.addEventListener('change', (s) => {
+        if (s === 'active') quiet();
+      });
+      const push = Platform.OS === 'web' ? null : Notifications.addNotificationReceivedListener(quiet);
+      return () => {
+        clearInterval(timer);
+        app.remove();
+        push?.remove();
+      };
+    }, [reload, liveMs]),
   );
 
   return { data, error, loading, reload };

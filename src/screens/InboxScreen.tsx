@@ -20,7 +20,7 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 /** In-app inbox: the fallback when push fails, and the full history (PRD §14). */
 export function InboxScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { data, loading, reload } = useLoader(() => api.notifications(), 'inbox');
+  const { data, loading, reload } = useLoader(() => api.notifications(), 'inbox', 15000);
 
   async function open(n: AppNotification) {
     if (!n.read_at) await api.markNotificationsRead([n.id]).catch(() => undefined);
