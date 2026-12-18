@@ -30,3 +30,25 @@ export async function signInWithGoogle(): Promise<'ok' | 'cancelled' | 'error'> 
   if (res.type !== 'success') return 'cancelled';
   return (await handleAuthLink(res.url)) ? 'ok' : 'error';
 }
+
+/**
+ * True when the current session came from a sign-in (password, Google or link) within the last
+ * `minutes`. Mirrors the server's `recent_auth()` check, which reads the same `amr` claim.
+ */
+export function signedInRecently(accessToken: string | undefined, minutes = 9): boolean {
+  if (!accessToken) return false;
+  try {
+    const part = accessToken.split('.')[1] ?? '';
+    const json = atob(
+      part
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .padEnd(Math.ceil(part.length / 4) * 4, '='),
+    );
+    const amr = (JSON.parse(json) as { amr?: { timestamp?: number }[] }).amr ?? [];
+    const last = Math.max(0, ...amr.map((a) => Number(a.timestamp) || 0));
+    return last >= Date.now() / 1000 - minutes * 60;
+  } catch {
+    return false;
+  }
+}
