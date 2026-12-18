@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
@@ -13,7 +14,10 @@ WebBrowser.maybeCompleteAuthSession();
  */
 export async function signInWithGoogle(): Promise<'ok' | 'cancelled' | 'error'> {
   if (Platform.OS === 'web') {
-    const back = window.location.href.split('#')[0]?.split('?')[0] ?? window.location.origin;
+    // Come back to the app's home, not the current screen path: the router shows paths like
+    // /Login without the site's base folder (/mess-manager/), and that address is a 404.
+    const base = (Constants.expoConfig?.experiments as { baseUrl?: string } | undefined)?.baseUrl ?? '';
+    const back = `${window.location.origin}${base.replace(/\/$/, '')}/`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: back },
