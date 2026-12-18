@@ -137,6 +137,7 @@
     "cycle": "Settlement cycle",
     "cycle_daily": "Daily",
     "cycle_weekly": "Weekly",
+    "cycle_biweekly": "Every 2 weeks",
     "cycle_monthly": "Monthly",
     "joinCode": "Join code",
     "joinCodeHint": "Share this code. Every request still needs Admin approval.",
@@ -280,7 +281,8 @@
     "not_found": "Not found.",
     "date_invalid": "Pick a day inside this cycle, before today.",
     "room_limit_free": "On the free plan you can be in up to 2 Rooms (requests waiting for approval count too). Leave a Room, or get Mess Manager Plus for up to 10.",
-    "room_limit_max": "You can be in at most 10 Rooms. Leave a Room to create or join another."
+    "room_limit_max": "You can be in at most 10 Rooms. Leave a Room to create or join another.",
+    "invalid_mode": "This choice is not available."
   },
   "cycle": {
     "current": "Current cycle",
@@ -447,7 +449,9 @@
     "k_room_deleted": "{{name}} deleted the Room {{room}}",
     "k_retention_reminder": "Records of {{room}} for {{from}} – {{to}} will be deleted on {{deleteOn}}. Download your reports now.",
     "k_payment_reminder": "Reminder: please pay {{amount}} for {{room}} ({{from}} – {{to}}), due {{due}}. Mark it as paid in the app after paying.",
-    "k_confirm_reminder": "{{count}} payment(s) in {{room}} are waiting for your confirmation."
+    "k_confirm_reminder": "{{count}} payment(s) in {{room}} are waiting for your confirmation.",
+    "k_auto_settle_changed": "{{by}} set automatic settlement of {{room}} to: {{mode}}",
+    "k_settlement_auto": "Automatic settlement for {{room}} ({{from}} – {{to}}): {{result}} · due {{due}}"
   },
   "notifPrefs": {
     "title": "Notification settings",
@@ -909,5 +913,15 @@
     "fullPlus": "You are already in 10 Rooms, the most allowed. Leave a Room to create or join another.",
     "getPlus": "Get Mess Manager Plus",
     "appOnly": "Plus can be bought in the Mess Manager Android app."
+  },
+  "auto": {
+    "title": "Automatic settlement",
+    "off": "Off",
+    "hint": "On the last day of each period, at 10 PM Room time ({{zone}}), the app settles for everyone and tells every member.",
+    "next": "Next automatic settlement: {{date}} at 10:00 PM ({{zone}})",
+    "offInfo": "Off — an Admin settles by hand.",
+    "saved": "Automatic settlement updated.",
+    "savedNext": "Saved. The new period length starts on {{date}}.",
+    "adminOnly": "Only an Admin can change this."
   }
 }

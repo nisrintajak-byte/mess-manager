@@ -284,6 +284,27 @@ export function RoomScreen({ navigation, route }: Props) {
               })}
             </Notice>
           ) : null}
+          {room.auto_settle
+            ? (() => {
+                const open = cycles.find((c) => c.status === 'open');
+                if (!open) return null;
+                return (
+                  <Pressable
+                    onPress={() => navigation.navigate('RoomInfo', { roomId })}
+                    accessibilityRole="button"
+                  >
+                    <Notice tone="info">
+                      {localizeDigits(
+                        t('auto.next', {
+                          date: open.ends_on < today ? today : open.ends_on,
+                          zone: room.time_zone.replace(/_/g, ' '),
+                        }),
+                      )}
+                    </Notice>
+                  </Pressable>
+                );
+              })()
+            : null}
           {actionError ? <Notice tone="error">{actionError}</Notice> : null}
           {isAdmin && pendingCount > 0 ? (
             <Notice tone="info">{t('home.pendingCount', { count: pendingCount })}</Notice>

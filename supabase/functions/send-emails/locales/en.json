@@ -179,9 +179,20 @@
   "k_room_deleted": "{{name}} deleted the Room {{room}}",
   "k_retention_reminder": "Records of {{room}} for {{from}} – {{to}} will be deleted on {{deleteOn}}. Download your reports now.",
   "k_payment_reminder": "Reminder: please pay {{amount}} for {{room}} ({{from}} – {{to}}), due {{due}}. Mark it as paid in the app after paying.",
-  "k_confirm_reminder": "{{count}} payment(s) in {{room}} are waiting for your confirmation."
+  "k_confirm_reminder": "{{count}} payment(s) in {{room}} are waiting for your confirmation.",
+  "k_auto_settle_changed": "{{by}} set automatic settlement of {{room}} to: {{mode}}",
+  "k_settlement_auto": "Automatic settlement for {{room}} ({{from}} – {{to}}): {{result}} · due {{due}}"
  },
  "app": {
   "name": "Mess Manager"
+ },
+ "room": {
+  "cycle_daily": "Daily",
+  "cycle_weekly": "Weekly",
+  "cycle_biweekly": "Every 2 weeks",
+  "cycle_monthly": "Monthly"
+ },
+ "auto": {
+  "off": "Off"
  }
 }

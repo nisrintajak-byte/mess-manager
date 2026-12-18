@@ -105,3 +105,11 @@ Format: `YYYY-MM-DD HH:MM | version | what was done | files | next`
 - Founder + testers: phone hangs, Android shows "app isn't responding". Reproduced the cost on an emulator (build from source, API 34): screens before login are smooth; one ad banner load blocks the UI thread ~2–2.5 s (WebView start-up + ad rendering), several times longer on low-end phones. Banners live on Home, Room, Inbox and Needs, and screens underneath in the stack kept theirs alive and refreshing.
 - Fix: AdSlot shows a banner only on the screen on top and only 2.5 s after it opens; memoised with stable props. Profile photos: rows of the same person share one signed-link request (Supabase logs showed 26 requests for one photo within a second).
 - Still to verify on the signed-in screens once the QA_EMAIL / QA_PASSWORD repository secrets exist (probe workflow on branch claude/fix-app-freeze-anr).
+
+## 2026-12-18 — Automatic settlement
+- Founder: each Room can settle by itself — Off / Weekly / Every 2 weeks / Monthly — at 10 PM Room time (the Room's country time zone) on the last day of the period, and everyone is told.
+- DB (migrations 20261218100000 + 20261218110000): new period length `biweekly` (Monday → Sunday of the next week); `rooms.auto_settle`, `settlements.auto`; settlement logic shared by the Admin button and the job (`settle_cycle_internal`); `run_auto_settlements()` via pg_cron every 15 min (works for +5:30 / +5:45 zones); `set_auto_settle` / `auto_settle_info` RPCs. Overdue periods settle oldest first; empty periods lock silently; entries for the last day added after 10 PM go to the next period.
+- Notifications: members get `auto_settle_changed` when an Admin changes it, and "Automatic settlement ready" (settlement_generated with auto=true) in inbox + push, 4 languages.
+- App: "Automatic settlement" card (Room details + Room settings, one tap, saved at once); Room screen shows the next automatic settlement date; help guide updated.
+- Need-request phone pushes on the Play build: Expo answers "InvalidCredentials: Unable to retrieve the FCM server key" — the Firebase (FCM V1) service account key is not uploaded in Expo credentials for com.utplgroup.messmanager. Founder action; no app rebuild needed for it.
+- Tests: new 99_auto_settle_test; full DB suite, jest, typecheck green.

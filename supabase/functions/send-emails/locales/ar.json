@@ -179,9 +179,20 @@
   "k_room_deleted": "حذف {{name}} الغرفة {{room}}",
   "k_retention_reminder": "ستُحذف سجلات {{room}} للفترة {{from}} – {{to}} بتاريخ {{deleteOn}}. نزّل تقاريرك الآن.",
   "k_payment_reminder": "تذكير: يرجى دفع {{amount}} لـ {{room}} ({{from}} – {{to}})، الموعد {{due}}. سجّل الدفع في التطبيق بعد الدفع.",
-  "k_confirm_reminder": "{{count}} دفعة في {{room}} بانتظار تأكيدك."
+  "k_confirm_reminder": "{{count}} دفعة في {{room}} بانتظار تأكيدك.",
+  "k_auto_settle_changed": "ضبط {{by}} التسوية التلقائية لـ {{room}} على: {{mode}}",
+  "k_settlement_auto": "التسوية التلقائية جاهزة لـ {{room}} ({{from}} – {{to}}): {{result}} · الاستحقاق {{due}}"
  },
  "app": {
   "name": "مدير المصروفات"
+ },
+ "room": {
+  "cycle_daily": "يومية",
+  "cycle_weekly": "أسبوعية",
+  "cycle_biweekly": "كل أسبوعين",
+  "cycle_monthly": "شهرية"
+ },
+ "auto": {
+  "off": "متوقفة"
  }
 }

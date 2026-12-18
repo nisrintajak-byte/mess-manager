@@ -13,6 +13,7 @@ import { requireReauth } from '../lib/reauth';
 import type { AppStackParamList } from '../navigation/types';
 import { Body, Button, Card, Label, Meta, Notice, Screen, Section, Spacer } from '../ui/components';
 import { confirm, useLoader } from '../ui/hooks';
+import { AutoSettleCard } from '../ui/AutoSettleCard';
 import { LegalCard } from '../ui/LegalCard';
 import { colors, font, space, themedStyles } from '../ui/theme';
 
@@ -138,6 +139,8 @@ export function RoomInfoScreen({ navigation, route }: Props) {
           </>
         ) : null}
       </Card>
+
+      <AutoSettleCard roomId={roomId} isAdmin={isAdmin} />
 
       <Button title={t('help.open')} variant="secondary" onPress={() => navigation.navigate('Help')} />
       <LegalCard />
