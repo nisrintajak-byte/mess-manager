@@ -11,12 +11,13 @@ import {
   verifyPin,
 } from '../lib/appLock';
 import { createAttemptLimiter } from '../lib/attemptLimiter';
+import { signedInRecently, signInWithGoogle } from '../lib/googleAuth';
 import { registerReauthHandler } from '../lib/reauth';
 import { supabase } from '../lib/supabase';
 import { Body, Button, Field, Notice, Spacer, Title } from './components';
 import { colors, radius, space, themedStyles } from './theme';
 
-type Method = 'password' | 'pin' | 'none';
+type Method = 'password' | 'google' | 'pin' | 'none';
 
 /** Mount once. Shows the "confirm it's you" prompt for sensitive actions (see lib/reauth.ts). */
 export function ReauthHost() {
@@ -31,6 +32,10 @@ export function ReauthHost() {
   const [limiter] = useState(() => createAttemptLimiter(5, 30_000));
   const email = session?.user.email ?? '';
   const hasPassword = !!session?.user.identities?.some((i) => i.provider === 'email');
+  // Google-only accounts confirm with a fresh Google sign-in, which the server's recent_auth()
+  // (account deletion) also accepts. A PIN alone would pass here but fail on the server.
+  const hasGoogle = !hasPassword && !!session?.user.identities?.some((i) => i.provider === 'google');
+  const accessToken = session?.access_token;
 
   const finish = useCallback((ok: boolean) => {
     setOpen(false);
@@ -42,6 +47,14 @@ export function ReauthHost() {
 
   useEffect(() => {
     registerReauthHandler(async () => {
+      if (hasGoogle && signedInRecently(accessToken)) return true;
+      if (hasGoogle) {
+        setMethod('google');
+        setOpen(true);
+        return new Promise<boolean>((resolve) => {
+          resolver.current = resolve;
+        });
+      }
       const cfg = await getLockConfig();
       let m: Method = hasPassword ? 'password' : cfg.enabled ? 'pin' : 'none';
       if (m === 'pin' && cfg.biometric && (await biometricAvailable())) {
@@ -55,7 +68,18 @@ export function ReauthHost() {
       });
     });
     return () => registerReauthHandler(null);
-  }, [hasPassword, t]);
+  }, [hasPassword, hasGoogle, accessToken, t]);
+
+  async function confirmWithGoogle() {
+    setError(null);
+    setBusy(true);
+    // Phones come back here with a fresh session. The web reloads the page after Google, so the
+    // person taps the action again and passes through signedInRecently().
+    const r = await signInWithGoogle();
+    setBusy(false);
+    if (r === 'ok') finish(true);
+    else if (r === 'error') setError(t('auth.googleFailed'));
+  }
 
   async function submit() {
     if (limiter.secondsLeft() > 0) {
@@ -88,6 +112,13 @@ export function ReauthHost() {
           <Title>{t('reauth.title')}</Title>
           {method === 'none' ? (
             <Notice tone="info">{t('reauth.noMethod')}</Notice>
+          ) : method === 'google' ? (
+            <>
+              <Body muted>{t('reauth.googleBody')}</Body>
+              <Spacer />
+              {error ? <Notice tone="error">{error}</Notice> : null}
+              <Button title={t('auth.google')} onPress={() => void confirmWithGoogle()} loading={busy} />
+            </>
           ) : (
             <>
               <Body muted>{t(method === 'password' ? 'reauth.passwordBody' : 'reauth.pinBody')}</Body>
