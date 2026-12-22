@@ -119,3 +119,6 @@ Optional monthly budget, off by default, switched on in Me. Choices made where t
 - **More money mid-month (founder):** added on top of the first amount for that budget only (`extra`); the next one starts from the usual amount. Savings are praised but never added to the next budget, so nobody is encouraged to spend them. The summary lists first budget + added = final budget, spent, and saved or extra spent, with a kind message.
 - **No phone push in V1:** the warning is on the Home card. A push would use the existing pipeline and needs the web-push function redeployed with the new texts.
 Later ideas: category budgets, history graph, Room-wide shared budget.
+
+## 2026-12-22 — Policy goes with the feature (founder)
+When a feature collects or uses new data, the Privacy Policy (4 languages, app + tech.utplgroup.com), LEGAL_VERSION, and the Play Data safety answers are updated as part of that same work, before the AAB is built. The founder does not need to ask for it each time.
