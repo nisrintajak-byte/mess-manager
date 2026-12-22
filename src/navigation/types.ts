@@ -3,7 +3,7 @@ export type AuthStackParamList = {
   Login: { notice?: string } | undefined;
   Signup: undefined;
   ForgotPassword: { email?: string } | undefined;
-  CheckEmail: { email: string };
+  CheckEmail: { email: string; unconfirmed?: boolean };
   Inbox: undefined;
   NotificationSettings: undefined;
   Flag: { roomId: string; type: 'expense' | 'payment' | 'settlement_line'; targetId: string };

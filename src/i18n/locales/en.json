@@ -53,6 +53,8 @@
     "verifyTitle": "Check your email",
     "verifyBody": "We sent a confirmation link to {{email}}. Open it to activate your account, then come back here.",
     "verifyDone": "I've confirmed my email",
+    "verifySpam": "The email usually arrives within a minute. If you don't see it, check your spam folder.",
+    "verifyResendIn": "No email yet? You can send it again in {{seconds}} s.",
     "verifyResend": "Send the link again",
     "verifyResent": "A new link has been sent.",
     "verifyStill": "Your email is not confirmed yet. Open the link in the email first.",
@@ -69,7 +71,7 @@
       "invalidCredentials": "Email or password is incorrect.",
       "emailNotConfirmed": "Please confirm your email first. Check your inbox.",
       "tooManyAttempts": "Too many attempts. Please wait 15 minutes and try again.",
-      "alreadyRegistered": "An account with this email already exists. Try signing in.",
+      "alreadyRegistered": "This email already has an account, so no new email was sent. Log in, tap Continue with Google, or use Forgot password.",
       "emailNotAuthorized": "We can't send email to this address yet. During testing, only invited test accounts can sign up."
     },
     "testingMode": "Testing mode: simple passwords (6+ characters) are allowed. Stronger rules will apply at launch.",

@@ -113,3 +113,5 @@ Format: `YYYY-MM-DD HH:MM | version | what was done | files | next`
 - App: "Automatic settlement" card (Room details + Room settings, one tap, saved at once); Room screen shows the next automatic settlement date; help guide updated.
 - Need-request phone pushes on the Play build: Expo answers "InvalidCredentials: Unable to retrieve the FCM server key" — the Firebase (FCM V1) service account key is not uploaded in Expo credentials for com.utplgroup.messmanager. Founder action; no app rebuild needed for it.
 - Tests: new 99_auto_settle_test; full DB suite, jest, typecheck green.
+
+- 2026-12-22 | v1.0 | Email verification (founder report): "Send the link again" hidden for 2 minutes after an email goes out (minute 1 nothing, minute 2 countdown, then the button; restarts after each send, survives leaving the app). Sign-up with an email that already has an account now says so: Supabase sends no email in that case, but the app claimed it had. Log in with an unconfirmed email opens the "Check your email" screen. | resendTimer.ts, CheckEmailScreen, SignupScreen, LoginScreen, 4 languages | needs a new AAB

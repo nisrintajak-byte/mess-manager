@@ -40,6 +40,9 @@ export function LoginScreen({ navigation, route }: Props) {
       if (key === 'auth.errors.invalidCredentials') {
         const locked = await api.loginFailed(mail).catch(() => 0);
         setError(locked > 0 ? t('auth.lockedFor', { minutes: Math.ceil(locked / 60) }) : t(key));
+      } else if (key === 'auth.errors.emailNotConfirmed') {
+        // the only way back to "send the link again" after leaving the sign-up screens
+        navigation.navigate('CheckEmail', { email: mail.toLowerCase(), unconfirmed: true });
       } else setError(t(key));
     } else {
       void api.loginSucceeded().catch(() => undefined);

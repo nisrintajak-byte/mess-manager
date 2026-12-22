@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { authErrorKey } from '../../lib/errors';
 import { supabase } from '../../lib/supabase';
 import { authRedirectTo } from '../../lib/authRedirect';
+import { markVerifySent } from '../../lib/resendTimer';
 import { PASSWORD_MIN_LENGTH, TESTING_MODE } from '../../config';
 import { CONSENT_VERSION, SignupErrors, validateSignup } from '../../lib/validation';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -61,9 +62,18 @@ export function SignupScreen({ navigation }: Props) {
       setServerError(t(authErrorKey(error)));
       return;
     }
+    // The email already has a confirmed account (often made with Google). Supabase answers
+    // "success" with no identities and sends NO email, so don't tell the person to wait for one.
+    if (data.user && data.user.identities?.length === 0) {
+      setServerError(t('auth.errors.alreadyRegistered'));
+      return;
+    }
     // With email confirmation off (testing), Supabase signs the user in immediately and the
     // navigator switches to the app on its own. Otherwise ask them to confirm their email.
-    if (!data.session) navigation.replace('CheckEmail', { email });
+    if (!data.session) {
+      await markVerifySent(email);
+      navigation.replace('CheckEmail', { email });
+    }
   }
 
   return (
