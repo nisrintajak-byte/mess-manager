@@ -25,6 +25,7 @@ import { ForgotPasswordScreen } from '../screens/auth/ForgotPasswordScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { SetNewPasswordScreen } from '../screens/auth/SetNewPasswordScreen';
 import { SignupScreen } from '../screens/auth/SignupScreen';
+import { BudgetScreen } from '../screens/BudgetScreen';
 import { CreateRoomScreen } from '../screens/CreateRoomScreen';
 import { DisputesScreen } from '../screens/DisputesScreen';
 import { ExpenseDetailScreen } from '../screens/ExpenseDetailScreen';
@@ -223,6 +224,7 @@ export function RootNavigator() {
           <AppStack.Screen name="Help" component={HelpScreen} options={{ title: t('help.short') }} />
           <AppStack.Screen name="Sync" component={SyncScreen} options={{ title: t('sync.title') }} />
           <AppStack.Screen name="Reports" component={ReportsScreen} options={{ title: t('report.title') }} />
+          <AppStack.Screen name="Budget" component={BudgetScreen} options={{ title: t('budget.title') }} />
           <AppStack.Screen
             name="DeleteAccount"
             component={DeleteAccountScreen}

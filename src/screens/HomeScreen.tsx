@@ -14,7 +14,8 @@ import { TOUR_PREF } from './OnboardingScreen';
 import { AdSlot } from '../ui/AdSlot';
 import { Avatar } from '../ui/Avatar';
 import { BottomBar } from '../ui/BottomBar';
-import { Notice } from '../ui/components';
+import { BudgetCard, BudgetSummary } from '../ui/BudgetCard';
+import { Body, Button, Card, Notice } from '../ui/components';
 import { EmptyState } from '../ui/EmptyState';
 import { useLoader } from '../ui/hooks';
 import { Icon } from '../ui/Icon';
@@ -46,16 +47,18 @@ export function HomeScreen({ navigation }: Props) {
   }
   const uid = session?.user.id ?? '';
   const { data, error, loading, reload } = useLoader(async () => {
-    const [rooms, pending, unread, open, profile, expensePref] = await Promise.all([
+    const [rooms, pending, unread, open, profile, expensePref, budget] = await Promise.all([
       api.myRoomsOverview(),
       api.myPendingRequests(),
       api.unreadCount().catch(() => 0),
       api.myOpenSettlements().catch(() => []),
       api.myProfile(uid).catch(() => null),
       getPref('firstExpense'),
+      // optional: Home works the same without it
+      api.myBudget().catch(() => null),
     ]);
     setFirstExpense(expensePref === '1');
-    return { rooms, pending, unread, open, profile };
+    return { rooms, pending, unread, open, profile, budget };
   });
   // a brand-new member (no Room, no request) sees the intro slides once on this device
   const tourChecked = useRef(false);
@@ -68,6 +71,12 @@ export function HomeScreen({ navigation }: Props) {
       else void setPref(TOUR_PREF, '1');
     });
   }, [data, navigation]);
+  const budget = data?.budget?.enabled ? data.budget : null;
+  const openBudget = () => navigation.navigate('Budget');
+  async function closeSummary(id: string) {
+    await api.markBudgetSummarySeen(id).catch(() => undefined);
+    await reload();
+  }
   const name = (session?.user.user_metadata?.display_name as string | undefined) ?? '';
   const rooms = data?.rooms ?? [];
   const money = (v: number, r: { currency: string; decimals: number }) =>
@@ -195,6 +204,29 @@ export function HomeScreen({ navigation }: Props) {
             </View>
           ) : null}
           <WebPushCard compact />
+
+          {/* Idle Budget Mode, only when the member switched it on in Me */}
+          {budget?.previous ? (
+            <BudgetSummary
+              budget={budget.previous}
+              next={budget.current}
+              onClose={() => void closeSummary(budget.previous!.id)}
+              onChange={openBudget}
+            />
+          ) : null}
+          {budget?.current ? (
+            <BudgetCard
+              budget={budget.current}
+              today={budget.today}
+              onPress={openBudget}
+              onAdd={openBudget}
+            />
+          ) : budget ? (
+            <Card>
+              <Body>{t('budget.notSet')}</Body>
+              <Button title={t('budget.setNow')} variant="link" onPress={openBudget} />
+            </Card>
+          ) : null}
 
           {fresh && data.pending.length > 0 ? (
             <View style={styles.emptyCard}>

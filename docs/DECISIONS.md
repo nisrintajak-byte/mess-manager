@@ -108,3 +108,14 @@ Founder's AdMob account (publisher pub-8476518444023309). The real Android app i
 
 ## 2026-11-04 — Nobody is stuck in a Room
 The last person in a Room can always leave; the Room then closes (records kept for reports and retention). When the only Admin leaves, Admin passes to the longest-standing member. An Admin alone in a Room can always delete it; with other members it can be deleted once everything is settled, and every member is notified.
+
+## 2026-12-22 — Idle Budget Mode (founder)
+Optional monthly budget, off by default, switched on in Me. Choices made where the brief left them open:
+- **Per member and private**, like the rest of a member's own settings; Admins and Room members never see it.
+- **Spent = the member's own share** of Room expenses (all Rooms, same currency, by expense date), not the full amount they paid: the rest of what they paid comes back in the settlement.
+- **The total comes from the server** (`my_budget`), like all other official totals; days left, daily amount and status are worked out in `src/lib/budget.ts`. Nothing runs when an expense is saved.
+- **Starting mid-month:** "Whole month" includes earlier expenses, "From today" leaves them out, "Own dates" is free (up to 62 days, today included).
+- **New month:** the next budget starts by itself with the same amount; Home shows a summary of the ended one until it is closed.
+- **More money mid-month (founder):** added on top of the first amount for that budget only (`extra`); the next one starts from the usual amount. Savings are praised but never added to the next budget, so nobody is encouraged to spend them. The summary lists first budget + added = final budget, spent, and saved or extra spent, with a kind message.
+- **No phone push in V1:** the warning is on the Home card. A push would use the existing pipeline and needs the web-push function redeployed with the new texts.
+Later ideas: category budgets, history graph, Room-wide shared budget.

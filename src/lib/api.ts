@@ -7,6 +7,7 @@ import { cachedRead } from './offlineStore';
 import type { ReportData } from './report';
 import { withTimeout } from './net';
 import { supabase } from './supabase';
+import { todayIn } from './util';
 
 export interface Room {
   id: string;
@@ -117,6 +118,33 @@ export interface RoomOverview {
   my_share: number;
   open_needs: number;
   pending_requests: number;
+}
+
+/** Idle Budget Mode: a member's own budget for a range of days (normally a month). */
+export interface Budget {
+  id: string;
+  amount: number;
+  /** added later, for this budget only */
+  extra: number;
+  currency: string;
+  decimals: number;
+  starts_on: string;
+  ends_on: string;
+  /** my share of Room expenses in these days, in this currency */
+  spent: number;
+  /** I also had expenses in another currency (not counted) */
+  other_currencies: boolean;
+}
+
+export interface BudgetState {
+  enabled: boolean;
+  /** the day the numbers are for */
+  today: string;
+  current: Budget | null;
+  /** ended and its summary not closed yet */
+  previous: Budget | null;
+  /** latest amount used, to fill in the form */
+  last: { amount: number; currency: string; decimals: number } | null;
 }
 
 export interface Member {
@@ -253,6 +281,9 @@ function unwrap<T>({ data, error }: { data: T | null; error: { message: string }
 
 /** Postgres bigint arrives as string or number; normalise to number. */
 const n = (v: unknown) => Number(v);
+
+/** Today on this phone: a member's budget spans Rooms that may be in different time zones. */
+const phoneToday = () => todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 const rawApi = {
   // ---- v1.0: own profile + login lock ----
@@ -866,6 +897,61 @@ const rawApi = {
     return unwrap(await supabase.rpc('set_auto_settle', { p_room: roomId, p_mode: mode })) as AutoSettleInfo;
   },
 
+  // ---- Idle Budget Mode ----
+  async myBudget(): Promise<BudgetState> {
+    const s = unwrap(await supabase.rpc('my_budget', { p_today: phoneToday() })) as BudgetState;
+    const num = (b: Budget | null) =>
+      b ? { ...b, amount: n(b.amount), extra: n(b.extra), spent: n(b.spent) } : null;
+    return {
+      ...s,
+      current: num(s.current),
+      previous: num(s.previous),
+      last: s.last ? { ...s.last, amount: n(s.last.amount) } : null,
+    };
+  },
+
+  async setBudgetMode(on: boolean): Promise<void> {
+    unwrap(await supabase.rpc('set_budget_mode', { p_on: on, p_today: phoneToday() }));
+  },
+
+  async saveBudget(p: {
+    amount: number;
+    currency: string;
+    decimals: number;
+    from: string;
+    to: string;
+  }): Promise<void> {
+    unwrap(
+      await supabase.rpc('save_budget', {
+        p_amount: p.amount,
+        p_currency: p.currency,
+        p_decimals: p.decimals,
+        p_starts: p.from,
+        p_ends: p.to,
+        p_today: phoneToday(),
+      }),
+    );
+  },
+
+  /** `extra` is the whole amount added to the running budget, not one more step. */
+  async setBudgetExtra(extra: number): Promise<void> {
+    unwrap(await supabase.rpc('set_budget_extra', { p_extra: extra, p_today: phoneToday() }));
+  },
+
+  async markBudgetSummarySeen(id: string): Promise<void> {
+    unwrap(await supabase.rpc('mark_budget_summary_seen', { p_id: id }));
+  },
+
+  /** All my budgets, for "Download my data". */
+  async myBudgets(): Promise<Record<string, unknown>[]> {
+    return unwrap(
+      await supabase
+        .from('budget_periods')
+        .select('amount, extra, currency, currency_decimals, starts_on, ends_on, created_at')
+        .order('starts_on'),
+    );
+  },
+
   async deleteRoom(roomId: string): Promise<void> {
     unwrap(await supabase.rpc('delete_room', { p_room: roomId }));
   },
@@ -1033,6 +1119,7 @@ const OFFLINE_READS = [
   'myRooms',
   'myRoomsOverview',
   'myOpenSettlements',
+  'myBudget',
   'myPendingRequests',
   'room',
   'members',
