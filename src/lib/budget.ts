@@ -32,23 +32,27 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((utc(to) - utc(from)) / DAY) + 1;
 }
 
+/** The final budget: the amount set first plus what was added for these days. */
+export const budgetTotal = (b: Pick<Budget, 'amount' | 'extra'>) => b.amount + b.extra;
+
 export function budgetNumbers(
-  b: Pick<Budget, 'amount' | 'spent' | 'starts_on' | 'ends_on'>,
+  b: Pick<Budget, 'amount' | 'extra' | 'spent' | 'starts_on' | 'ends_on'>,
   today: string,
 ): BudgetNumbers {
+  const total = budgetTotal(b);
   const daysTotal = daysBetween(b.starts_on, b.ends_on);
   const daysElapsed = Math.min(Math.max(daysBetween(b.starts_on, today), 1), daysTotal);
   const daysLeft = daysTotal - daysElapsed + 1;
   const spent = Math.max(b.spent, 0);
-  const remaining = b.amount - b.spent;
+  const remaining = total - b.spent;
   // average per day so far > ideal per day × 1.1 — multiplied out to stay in whole numbers
-  const fast = spent * daysTotal * 10 > b.amount * daysElapsed * 11;
+  const fast = spent * daysTotal * 10 > total * daysElapsed * 11;
   const status: BudgetStatus = remaining <= 0 ? 'over' : fast ? 'at_risk' : 'on_track';
-  const lasts = spent > 0 ? Math.floor((b.amount * daysElapsed) / spent) : daysTotal;
+  const lasts = spent > 0 ? Math.floor((total * daysElapsed) / spent) : daysTotal;
   return {
     status,
     remaining,
-    percent: Math.round((spent * 100) / b.amount),
+    percent: Math.round((spent * 100) / total),
     daysTotal,
     daysElapsed,
     daysLeft,

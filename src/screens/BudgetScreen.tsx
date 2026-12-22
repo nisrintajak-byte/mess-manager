@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch } from 'react-native';
 
-import { api, BudgetState, RoomOverview } from '../lib/api';
+import { api, Budget, BudgetState, RoomOverview } from '../lib/api';
 import { budgetDatesOk, monthRange } from '../lib/budget';
 import { currencyDecimals } from '../lib/countries';
 import { localizeDigits } from '../lib/digits';
 import { dbErrorKey } from '../lib/errors';
 import { isNetworkError } from '../lib/net';
-import { formatMinor, parseAmount } from '../lib/money';
+import { formatMinor, formatMoney, parseAmount } from '../lib/money';
 import { BudgetCard } from '../ui/BudgetCard';
 import {
   Body,
@@ -42,6 +42,12 @@ export function BudgetScreen() {
 
   const fail = (e: unknown) =>
     setError(isNetworkError(e) ? t('budget.needsInternet') : t(dbErrorKey(e as { message?: string })));
+
+  async function done() {
+    setError(null);
+    setSaved(true);
+    await reload();
+  }
 
   async function toggle(on: boolean) {
     setError(null);
@@ -94,22 +100,81 @@ export function BudgetScreen() {
       {on && saved ? <Notice tone="success">{t('budget.saved')}</Notice> : null}
       {state.enabled && on ? (
         <>
-          {b ? <BudgetCard budget={b} today={state.today} /> : null}
+          {b ? (
+            <>
+              <BudgetCard budget={b} today={state.today} />
+              <AddMore key={`${b.id}-${b.extra}`} budget={b} onSaved={done} onError={fail} />
+            </>
+          ) : null}
           <BudgetForm
             // a new form when another budget is running (new month, first one saved)
             key={b?.id ?? 'new'}
             state={state}
             rooms={rooms}
             onError={fail}
-            onSaved={async () => {
-              setError(null);
-              setSaved(true);
-              await reload();
-            }}
+            onSaved={done}
           />
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/** Raise the running budget only; the next one starts from the usual amount again. */
+function AddMore({
+  budget,
+  onSaved,
+  onError,
+}: {
+  budget: Budget;
+  onSaved: () => Promise<void>;
+  onError: (e: unknown) => void;
+}) {
+  const { t } = useTranslation();
+  const [amount, setAmount] = useState('');
+  const [bad, setBad] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function save(extra: number) {
+    setBusy(true);
+    try {
+      await api.setBudgetExtra(extra);
+      await onSaved();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function add() {
+    const minor = parseAmount(amount, budget.decimals);
+    setBad(!minor);
+    if (minor) void save(budget.extra + minor);
+  }
+
+  return (
+    <Card>
+      <Field
+        label={t('budget.addAsk', { currency: budget.currency })}
+        value={amount}
+        onChangeText={setAmount}
+        keyboardType="decimal-pad"
+        placeholder={formatMinor(0, budget.decimals)}
+        error={bad ? t('errors.budget_amount_invalid') : null}
+      />
+      <Button title={t('budget.addMore')} variant="secondary" onPress={add} loading={busy} />
+      {budget.extra > 0 ? (
+        <Button
+          title={t('budget.addUndo', {
+            amount: formatMoney(budget.extra, budget.currency, budget.decimals),
+          })}
+          variant="link"
+          disabled={busy}
+          onPress={() => void save(0)}
+        />
+      ) : null}
+      <Meta>{t('budget.addHint')}</Meta>
+    </Card>
   );
 }
 

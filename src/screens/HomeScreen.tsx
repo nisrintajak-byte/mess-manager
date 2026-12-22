@@ -209,12 +209,18 @@ export function HomeScreen({ navigation }: Props) {
           {budget?.previous ? (
             <BudgetSummary
               budget={budget.previous}
+              next={budget.current}
               onClose={() => void closeSummary(budget.previous!.id)}
               onChange={openBudget}
             />
           ) : null}
           {budget?.current ? (
-            <BudgetCard budget={budget.current} today={budget.today} onPress={openBudget} />
+            <BudgetCard
+              budget={budget.current}
+              today={budget.today}
+              onPress={openBudget}
+              onAdd={openBudget}
+            />
           ) : budget ? (
             <Card>
               <Body>{t('budget.notSet')}</Body>

@@ -4,7 +4,7 @@
 --     budget's currency, over all their Rooms. Expenses are only read, never changed;
 --   * a budget covers a range of days (normally the calendar month). When it ends while the mode
 --     is on, the next one starts by itself with the same amount and the ended one is shown once
---     as a summary;
+--     as a summary. Money added during a budget, and money saved, never carry over;
 --   * nothing here runs when an expense is saved, so adding expenses works exactly as before;
 --   * deleting the account removes the budgets at once.
 -- "Today" comes from the member's phone (a member's Rooms can be in several time zones); the
@@ -22,6 +22,8 @@ create table public.budget_periods (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   amount bigint not null check (amount > 0 and amount <= 1000000000000),
+  -- added later for this budget only; the next one starts from `amount` again
+  extra bigint not null default 0 check (extra >= 0 and extra <= 1000000000000),
   currency char(3) not null check (currency ~ '^[A-Z]{3}$'),
   currency_decimals smallint not null check (currency_decimals between 0 and 4),
   starts_on date not null,
@@ -52,8 +54,8 @@ $$;
 create function public.budget_json(b public.budget_periods) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'id', b.id, 'amount', b.amount, 'currency', b.currency, 'decimals', b.currency_decimals,
-    'starts_on', b.starts_on, 'ends_on', b.ends_on,
+    'id', b.id, 'amount', b.amount, 'extra', b.extra, 'currency', b.currency,
+    'decimals', b.currency_decimals, 'starts_on', b.starts_on, 'ends_on', b.ends_on,
     'spent', coalesce(sum(s.amount * public.expense_sign(e.is_credit)) filter (where e.currency = b.currency), 0),
     -- different currencies are never added together; the app says so when some were left out
     'other_currencies', coalesce(bool_or(e.currency <> b.currency and s.amount <> 0), false))
@@ -153,9 +155,31 @@ begin
     values (v_uid, p_amount, v_currency, p_decimals, p_starts, p_ends);
   else
     update public.budget_periods
-       set amount = p_amount, currency = v_currency, currency_decimals = p_decimals,
+       set amount = p_amount, currency = v_currency,
+           extra = case when currency = v_currency then extra else 0 end, currency_decimals = p_decimals,
            starts_on = p_starts, ends_on = p_ends, updated_at = now()
      where id = v_id;
+  end if;
+end;
+$$;
+
+-- Total added to the running budget (0 takes it back). The whole total is sent, so a retry
+-- never adds twice.
+create function public.set_budget_extra(p_extra bigint, p_today date) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := public.require_verified_user();
+  v_today date := public.budget_today(p_today);
+begin
+  if p_extra is null or p_extra < 0 or p_extra > 1000000000000 then
+    raise exception 'budget_amount_invalid' using errcode = '22023';
+  end if;
+  update public.budget_periods set extra = p_extra, updated_at = now()
+   where id = (select id from public.budget_periods
+                where user_id = v_uid and v_today between starts_on and ends_on
+                order by ends_on desc, created_at desc limit 1);
+  if not found then
+    raise exception 'budget_not_set' using errcode = 'P0002';
   end if;
 end;
 $$;
@@ -189,8 +213,10 @@ revoke execute on function public.erase_budgets_on_delete() from public, anon, a
 revoke execute on function public.my_budget(date) from public, anon;
 revoke execute on function public.set_budget_mode(boolean, date) from public, anon;
 revoke execute on function public.save_budget(bigint, text, int, date, date, date) from public, anon;
+revoke execute on function public.set_budget_extra(bigint, date) from public, anon;
 revoke execute on function public.mark_budget_summary_seen(uuid) from public, anon;
 grant execute on function public.my_budget(date) to authenticated;
 grant execute on function public.set_budget_mode(boolean, date) to authenticated;
 grant execute on function public.save_budget(bigint, text, int, date, date, date) to authenticated;
+grant execute on function public.set_budget_extra(bigint, date) to authenticated;
 grant execute on function public.mark_budget_summary_seen(uuid) to authenticated;

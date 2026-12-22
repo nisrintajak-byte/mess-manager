@@ -287,7 +287,8 @@
     "invalid_mode": "This choice is not available.",
     "budget_amount_invalid": "Enter an amount greater than zero.",
     "budget_currency_invalid": "Choose a currency from the list.",
-    "budget_dates_invalid": "The days must include today and be 62 days at most."
+    "budget_dates_invalid": "The days must include today and be 62 days at most.",
+    "budget_not_set": "Set a budget first."
   },
   "cycle": {
     "current": "Current cycle",
@@ -943,7 +944,7 @@
     "fromTodayInfo": "Earlier expenses are left out.",
     "from": "First day",
     "to": "Last day",
-    "repeats": "When these days end, the next month starts with the same amount. You can change it at any time.",
+    "repeats": "When these days end, the next month starts with this same amount. Savings and added money are not carried over.",
     "save": "Save budget",
     "saved": "Budget saved.",
     "needRoom": "Create or join a Room first. The budget follows your share of Room expenses.",
@@ -963,14 +964,28 @@
     "daysLeft_other": "{{count}} days",
     "riskAlert_one": "At this pace your budget runs out {{count}} day early. Try to spend less than {{daily}} a day.",
     "riskAlert_other": "At this pace your budget runs out {{count}} days early. Try to spend less than {{daily}} a day.",
-    "overAlert": "Your budget for these days is used up. You can still add expenses as usual.",
+    "overAlert": "Your spending has gone past your budget. You can still add expenses as usual, and a little care over the coming days will help.",
     "otherCurrencies": "Only expenses in {{currency}} are counted.",
     "summaryTitle": "How your last budget went",
-    "summarySaved": "You stayed within budget and saved {{amount}}",
-    "summaryExact": "You spent exactly your budget",
-    "summaryOver": "You went {{amount}} over budget",
-    "renewed": "A new budget with the same amount has started.",
+    "renewed": "Your new budget has started with your usual amount: {{amount}}.",
     "summaryOk": "OK",
-    "change": "Change the amount"
+    "change": "Change the amount",
+    "withExtra": "First budget {{first}} + added {{extra}}",
+    "projected": "The whole period would come to about {{amount}}.",
+    "addMore": "Add to this budget",
+    "addAsk": "How much more do you need? ({{currency}})",
+    "addHint": "Only for these days. The next budget starts from your usual amount again.",
+    "addUndo": "Take back the added {{amount}}",
+    "rowFirst": "First budget",
+    "rowExtra": "Added later",
+    "rowFinal": "Final budget",
+    "rowBudget": "Budget",
+    "rowSpent": "Spent",
+    "rowSaved": "Saved",
+    "rowOver": "Extra spent",
+    "msgSaved": "Well done! You saved {{amount}}.",
+    "msgExact": "Well done! You stayed exactly within your budget.",
+    "msgPastFirst": "You stayed within your final budget, but spent {{amount}} more than you first planned. A little more care will help next time.",
+    "msgOver": "This time you spent {{amount}} more than your budget. It happens. A little care next time will bring it back on track."
   }
 }

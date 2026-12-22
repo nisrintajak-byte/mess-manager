@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Budget } from '../lib/api';
-import { budgetNumbers } from '../lib/budget';
+import { budgetNumbers, budgetTotal } from '../lib/budget';
 import { localizeDigits } from '../lib/digits';
 import { formatMoney } from '../lib/money';
 import { Badge, Button, Notice } from './components';
@@ -22,10 +22,13 @@ export function BudgetCard({
   budget,
   today,
   onPress,
+  onAdd,
 }: {
   budget: Budget;
   today: string;
   onPress?: () => void;
+  /** offered with a warning: raise the budget for these days */
+  onAdd?: () => void;
 }) {
   const { t } = useTranslation();
   const n = budgetNumbers(budget, today);
@@ -59,11 +62,21 @@ export function BudgetCard({
         {localizeDigits(
           t('budget.spentOf', {
             spent: money(budget.spent, budget),
-            total: money(budget.amount, budget),
+            total: money(budgetTotal(budget), budget),
             percent: n.percent,
           }),
         )}
       </Text>
+      {budget.extra > 0 ? (
+        <Text style={styles.meta}>
+          {localizeDigits(
+            t('budget.withExtra', {
+              first: money(budget.amount, budget),
+              extra: money(budget.extra, budget),
+            }),
+          )}
+        </Text>
+      ) : null}
 
       <View style={[styles.head, styles.tiles, { flexDirection: rowDirection() }]}>
         <View style={[styles.tile, startEdge()]}>
@@ -81,8 +94,13 @@ export function BudgetCard({
           <Notice tone={n.status === 'over' ? 'error' : 'info'}>
             {n.status === 'over'
               ? t('budget.overAlert')
-              : localizeDigits(t('budget.riskAlert', { count: n.daysShort, daily: money(n.daily, budget) }))}
+              : localizeDigits(
+                  t('budget.riskAlert', { count: n.daysShort, daily: money(n.daily, budget) }) +
+                    ' ' +
+                    t('budget.projected', { amount: money(n.projected, budget) }),
+                )}
           </Notice>
+          {onAdd ? <Button title={t('budget.addMore')} variant="secondary" onPress={onAdd} /> : null}
         </View>
       ) : null}
       {budget.other_currencies ? (
@@ -95,15 +113,46 @@ export function BudgetCard({
 /** How the budget that just ended went; shown until the member closes it. */
 export function BudgetSummary({
   budget,
+  next,
   onClose,
   onChange,
 }: {
   budget: Budget;
+  /** the budget running now */
+  next: Budget | null;
   onClose: () => void;
   onChange: () => void;
 }) {
   const { t } = useTranslation();
-  const diff = budget.amount - budget.spent;
+  const total = budgetTotal(budget);
+  const diff = total - budget.spent;
+  const tone = diff < 0 ? colors.danger : colors.success;
+  const rows: { label: string; value: number; strong?: boolean; color?: string }[] = [
+    ...(budget.extra > 0
+      ? [
+          { label: t('budget.rowFirst'), value: budget.amount },
+          { label: t('budget.rowExtra'), value: budget.extra },
+          { label: t('budget.rowFinal'), value: total, strong: true },
+        ]
+      : [{ label: t('budget.rowBudget'), value: total }]),
+    { label: t('budget.rowSpent'), value: budget.spent },
+    {
+      label: t(diff < 0 ? 'budget.rowOver' : 'budget.rowSaved'),
+      value: Math.abs(diff),
+      strong: true,
+      color: tone,
+    },
+  ];
+  // within the final budget, but only because more was added
+  const pastFirst = budget.spent - budget.amount;
+  const message =
+    diff < 0
+      ? t('budget.msgOver', { amount: money(-diff, budget) })
+      : pastFirst > 0
+        ? t('budget.msgPastFirst', { amount: money(pastFirst, budget) })
+        : diff === 0
+          ? t('budget.msgExact')
+          : t('budget.msgSaved', { amount: money(diff, budget) });
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{t('budget.summaryTitle')}</Text>
@@ -112,23 +161,22 @@ export function BudgetSummary({
           {localizeDigits(t('cycle.range', { from: budget.starts_on, to: budget.ends_on }))}
         </Text>
       </View>
-      <Text style={[styles.big, { color: diff < 0 ? colors.danger : colors.success }]}>
-        {diff < 0
-          ? t('budget.summaryOver', { amount: money(-diff, budget) })
-          : diff === 0
-            ? t('budget.summaryExact')
-            : t('budget.summarySaved', { amount: money(diff, budget) })}
-      </Text>
-      <Text style={styles.meta}>
-        {localizeDigits(
-          t('budget.spentOf', {
-            spent: money(budget.spent, budget),
-            total: money(budget.amount, budget),
-            percent: Math.round((Math.max(budget.spent, 0) * 100) / budget.amount),
-          }),
-        )}
-      </Text>
-      <Text style={[styles.meta, styles.alert]}>{t('budget.renewed')}</Text>
+      <View style={styles.alert}>
+        {rows.map((r) => (
+          <View key={r.label} style={[styles.sumRow, { flexDirection: rowDirection() }]}>
+            <Text style={[styles.sumLabel, r.strong && styles.strong]}>{r.label}</Text>
+            <Text style={[styles.sumValue, r.strong && styles.strong, r.color ? { color: r.color } : null]}>
+              {money(r.value, budget)}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.alert}>
+        <Notice tone={diff < 0 || pastFirst > 0 ? 'info' : 'success'}>{message}</Notice>
+      </View>
+      {next ? (
+        <Text style={styles.meta}>{t('budget.renewed', { amount: money(next.amount, next) })}</Text>
+      ) : null}
       <View style={styles.alert}>
         <Button title={t('budget.summaryOk')} onPress={onClose} />
         <Button title={t('budget.change')} variant="link" onPress={onChange} />
@@ -166,5 +214,9 @@ const styles = themedStyles(() =>
     tile: { flex: 1, backgroundColor: colors.bg, borderRadius: radius.md, padding: space.md },
     value: { fontSize: font.lg, fontWeight: '700', color: colors.text, marginTop: 2 },
     alert: { marginTop: space.md },
+    sumRow: { justifyContent: 'space-between', gap: space.md, paddingVertical: space.xs },
+    sumLabel: { flex: 1, fontSize: font.md, color: colors.textMuted },
+    sumValue: { fontSize: font.md, color: colors.text },
+    strong: { fontWeight: '700', color: colors.text },
   }),
 );

@@ -116,5 +116,6 @@ Optional monthly budget, off by default, switched on in Me. Choices made where t
 - **The total comes from the server** (`my_budget`), like all other official totals; days left, daily amount and status are worked out in `src/lib/budget.ts`. Nothing runs when an expense is saved.
 - **Starting mid-month:** "Whole month" includes earlier expenses, "From today" leaves them out, "Own dates" is free (up to 62 days, today included).
 - **New month:** the next budget starts by itself with the same amount; Home shows a summary of the ended one until it is closed.
+- **More money mid-month (founder):** added on top of the first amount for that budget only (`extra`); the next one starts from the usual amount. Savings are praised but never added to the next budget, so nobody is encouraged to spend them. The summary lists first budget + added = final budget, spent, and saved or extra spent, with a kind message.
 - **No phone push in V1:** the warning is on the Home card. A push would use the existing pipeline and needs the web-push function redeployed with the new texts.
 Later ideas: category budgets, history graph, Room-wide shared budget.

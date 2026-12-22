@@ -124,6 +124,8 @@ export interface RoomOverview {
 export interface Budget {
   id: string;
   amount: number;
+  /** added later, for this budget only */
+  extra: number;
   currency: string;
   decimals: number;
   starts_on: string;
@@ -898,7 +900,8 @@ const rawApi = {
   // ---- Idle Budget Mode ----
   async myBudget(): Promise<BudgetState> {
     const s = unwrap(await supabase.rpc('my_budget', { p_today: phoneToday() })) as BudgetState;
-    const num = (b: Budget | null) => (b ? { ...b, amount: n(b.amount), spent: n(b.spent) } : null);
+    const num = (b: Budget | null) =>
+      b ? { ...b, amount: n(b.amount), extra: n(b.extra), spent: n(b.spent) } : null;
     return {
       ...s,
       current: num(s.current),
@@ -930,6 +933,11 @@ const rawApi = {
     );
   },
 
+  /** `extra` is the whole amount added to the running budget, not one more step. */
+  async setBudgetExtra(extra: number): Promise<void> {
+    unwrap(await supabase.rpc('set_budget_extra', { p_extra: extra, p_today: phoneToday() }));
+  },
+
   async markBudgetSummarySeen(id: string): Promise<void> {
     unwrap(await supabase.rpc('mark_budget_summary_seen', { p_id: id }));
   },
@@ -939,7 +947,7 @@ const rawApi = {
     return unwrap(
       await supabase
         .from('budget_periods')
-        .select('amount, currency, currency_decimals, starts_on, ends_on, created_at')
+        .select('amount, extra, currency, currency_decimals, starts_on, ends_on, created_at')
         .order('starts_on'),
     );
   },

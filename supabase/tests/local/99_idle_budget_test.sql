@@ -67,12 +67,25 @@ do $$ begin
   assert (select count(*) from public.budget_periods) = 1, 'still one budget';
 end $$;
 
+-- money added for this budget only: kept apart from the amount, replaced (not summed) on a retry
+select public.set_budget_extra(300000, current_date);
+select public.set_budget_extra(300000, current_date);
+do $$ declare c jsonb := public.my_budget(current_date) -> 'current'; begin
+  assert (c ->> 'amount')::bigint = 500000 and (c ->> 'extra')::bigint = 300000, 'extra: ' || c;
+end $$;
+select public.save_budget(500000, 'INR', 2, current_date, current_date + 10, current_date);
+do $$ begin
+  assert (public.my_budget(current_date) -> 'current' ->> 'extra')::bigint = 300000, 'saving keeps the extra';
+end $$;
+select pg_temp.fails('select public.set_budget_extra(-1, current_date)', 'budget_amount_invalid');
+
 -- nobody else sees it, nobody writes directly
 select pg_temp.fails('update public.budget_periods set amount = 1', 'permission denied');
 select pg_temp.act('bbbbbbbb-0000-0000-0000-000000000002');
 do $$ begin
   assert (select count(*) from public.budget_periods) = 0 and (select count(*) from public.budget_settings) = 0, 'private';
   assert not (public.my_budget(current_date) ->> 'enabled')::boolean, 'own setting';
+  perform pg_temp.fails('select public.set_budget_extra(5, current_date)', 'budget_not_set');
   perform public.mark_budget_summary_seen(id) from public.budget_periods;
 end $$;
 select pg_temp.fails('select public.budget_json(null)', 'permission denied');
@@ -88,6 +101,8 @@ do $$ declare j jsonb := public.my_budget(current_date); begin
   assert (j -> 'current' ->> 'starts_on')::date = date_trunc('month', current_date)::date
      and (j -> 'current' ->> 'ends_on')::date = (date_trunc('month', current_date) + interval '1 month')::date - 1
      and (j -> 'current' ->> 'amount')::bigint = 500000 and (j -> 'current' ->> 'spent')::bigint = 60000, 'new month: ' || j;
+  assert (j -> 'current' ->> 'extra')::bigint = 0 and (j -> 'previous' ->> 'extra')::bigint = 300000,
+    'extra stays with its own month: ' || j;
   assert (j -> 'previous' ->> 'spent')::bigint = 0, 'summary: ' || j;
   perform public.my_budget(current_date);
   assert (select count(*) from public.budget_periods) = 2, 'rolled over once';
