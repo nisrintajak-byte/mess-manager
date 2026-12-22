@@ -53,6 +53,18 @@
       ]
     },
     {
+      "id": "budget",
+      "icon": "wallet",
+      "admin": false,
+      "title": "Idle Budget Mode",
+      "steps": [
+        "Me → Idle Budget Mode: switch it on and enter your budget for the month. Choose the whole month, only from today, or your own dates.",
+        "Home then shows how much is left, how many days remain and how much is safe to spend each day. Only your own share of Room expenses is counted, and nobody else sees your budget.",
+        "Green means on track, yellow means you are spending too fast, red means the budget is used up. You can always keep adding expenses.",
+        "When the month ends you see how it went, and a new budget with the same amount starts. Switch the mode off at any time."
+      ]
+    },
+    {
       "id": "settlement",
       "icon": "check",
       "admin": false,

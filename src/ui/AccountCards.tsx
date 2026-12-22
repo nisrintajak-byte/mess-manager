@@ -27,7 +27,10 @@ export function AccountDataCard() {
       const name = `MessManager-my-data-${x.ref}.${kind}`;
       if (kind === 'pdf')
         await sharePdf(buildExportHtml(x, appReportFormat()), name, t('account.exportTitle'));
-      else await shareText(JSON.stringify(x, null, 2), name, 'application/json', t('account.exportTitle'));
+      else {
+        const all = { ...x, budgets: await api.myBudgets() };
+        await shareText(JSON.stringify(all, null, 2), name, 'application/json', t('account.exportTitle'));
+      }
     } catch (e) {
       setError(isNetworkError(e) ? t('report.needsInternet') : t(dbErrorKey(e as { message?: string })));
     } finally {

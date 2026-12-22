@@ -57,6 +57,12 @@ export function PreferencesScreen() {
       title: t('me.app'),
       items: [
         {
+          icon: 'wallet',
+          label: t('budget.title'),
+          hint: t('budget.hint'),
+          onPress: () => nav.navigate('Budget'),
+        },
+        {
           icon: 'globe',
           label: t('me.appearance'),
           hint: t('me.appearanceHint'),

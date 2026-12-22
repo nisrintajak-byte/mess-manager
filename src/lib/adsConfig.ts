@@ -24,6 +24,7 @@ export const NO_AD_SCREENS = [
   'RoomSettingsScreen',
   'RoomMembersScreen',
   'ReportsScreen',
+  'BudgetScreen',
   'SyncScreen',
   'auth/LoginScreen',
   'auth/SignupScreen',
