@@ -208,7 +208,7 @@ Mess Manager फ़्लैट, हॉस्टल, मेस, ऑफ़िस 
 | Personal info → **Other info** (date of birth — age check) | Yes | No | Required | App functionality (18+ check), Fraud prevention/compliance |
 | Personal info → **User IDs** | Yes | No | Required | App functionality, Account management |
 | Financial info → **Purchase history** (ad-free subscription status) | Yes | No | Optional | App functionality |
-| Financial info → **Other financial info** (expense amounts, settlements, payment records entered by users) | Yes | No | Required | App functionality |
+| Financial info → **Other financial info** (expense amounts, settlements, payment records and the optional personal budget entered by users) | Yes | No | Required | App functionality |
 | Photos and videos → **Photos** (receipts, payment proofs) | Yes | No | Optional | App functionality |
 | Files and docs (PDF receipts/proofs) | Yes | No | Optional | App functionality |
 | App activity → **Other user-generated content** (notes, Need Requests, dispute text) | Yes | No | Optional | App functionality |
@@ -222,7 +222,8 @@ Mess Manager फ़्लैट, हॉस्टल, मेस, ऑफ़िस 
 **Things to re-check at submission time:**
 - Google's current AdMob Data safety guidance (it changes) and the exact SDK version in the build.
 - If Sentry is added (v1.0): add Crash logs/Diagnostics as collected, not shared.
-- If Google Sign-In is enabled: no change (email/name already declared).
+- Google Sign-In is on: no change (email/name already declared; the profile picture falls under Photos).
+- Idle Budget Mode (1.1.0): no change. Budgets are "Other financial info", already declared as collected, not shared, for app functionality.
 
 ---
 
@@ -233,3 +234,34 @@ Mess Manager फ़्लैट, हॉस्टल, मेस, ऑफ़िस 
 4. In-app products → subscriptions `mm_adfree_monthly`, `mm_adfree_yearly`
 5. Upload the **production** build (AAB) from EAS → Internal testing first
 6. Closed/Open testing → staged rollout (10% → 50% → 100%)
+
+---
+
+## Release notes — 1.1.0 (What's new)
+
+```
+<en-US>
+• New: Idle Budget Mode. Set your own monthly budget and see what is left and how much is fine to spend each day. Only you can see it.
+• A short summary at the end of each month.
+• Clearer steps when you confirm your email.
+• Privacy Policy updated.
+</en-US>
+<hi-IN>
+• नया: आइडल बजट मोड। अपना महीने का बजट तय करें और देखें कि कितना बचा है और रोज़ कितना खर्च ठीक है। यह सिर्फ़ आपको दिखता है।
+• हर महीने के आख़िर में छोटी समरी।
+• ईमेल कन्फ़र्म करना अब और आसान।
+• प्राइवेसी पॉलिसी अपडेट की गई है।
+</hi-IN>
+<ur>
+• نیا: آئیڈل بجٹ موڈ۔ اپنا ماہانہ بجٹ طے کریں اور دیکھیں کہ کتنا بچا ہے اور روز کتنا خرچ مناسب ہے۔ یہ صرف آپ کو دکھتا ہے۔
+• ہر مہینے کے آخر میں مختصر خلاصہ۔
+• ای میل کی تصدیق اب اور آسان۔
+• پرائیویسی پالیسی اپ ڈیٹ کی گئی ہے۔
+</ur>
+<ar>
+• جديد: وضع الميزانية. حدّد ميزانيتك الشهرية واعرف المتبقي والمبلغ المناسب لكل يوم. لا يراها أحد غيرك.
+• ملخص قصير في نهاية كل شهر.
+• خطوات أوضح لتأكيد بريدك الإلكتروني.
+• تم تحديث سياسة الخصوصية.
+</ar>
+```

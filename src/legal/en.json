@@ -1,13 +1,13 @@
 {
   "draft": "",
-  "updated": "Last updated: 7 December 2026 · Effective from the date you accept it",
+  "updated": "Last updated: 22 December 2026 · Effective from the date you accept it",
   "privacy": {
     "title": "Privacy Policy",
     "sections": [
       {
         "h": "In short",
         "p": [
-          "We collect only what the app needs: your name, email, date of birth and your Room records.",
+          "We collect only what the app needs: your name, email, date of birth, your Room records and, if you choose to set one, your personal budget.",
           "Only approved members of your Room see its records. Your email is shown only to Room Admins.",
           "Free app with small ads. Your expenses, receipts and Room details are never shared with advertisers or sold. Mess Manager does not hold or move money.",
           "You can read this policy anytime in the app, download your data, withdraw consent or delete your account."
@@ -29,8 +29,9 @@
       {
         "h": "Data we collect",
         "p": [
-          "Account: your name, email address, date of birth (to confirm you are 18 or older), password (stored only as a secure one-way hash, never readable by us), language and settings.",
+          "Account: your name, email address, date of birth (to confirm you are 18 or older), password (stored only as a secure one-way hash, never readable by us), language and settings. If you sign in with Google, we receive your name, email address and profile picture from Google; a profile photo is optional.",
           "Room data: Rooms you create or join, expenses, splits, settlements, payment records, receipts and payment proofs you upload, disputes, Need Requests and the history of changes. We do not ask for, and you must not upload, bank account, card or UPI PINs or passwords.",
+          "Personal budget (optional): if you switch on Idle Budget Mode, the budget amounts, currency and dates you enter. We compare them with your own share of your Rooms' expenses to show what is left and a safe daily amount, and for nothing else.",
           "Device data: notification tokens, basic technical and error information needed to run and fix the app, and — in the phone app — the advertising identifier used by the ad network (see Ads)."
         ]
       },
@@ -47,6 +48,7 @@
         "h": "Who can see your data",
         "p": [
           "Only approved members of a Room see that Room's records. Your email address is visible only to the Room's Admins; other members see your display name.",
+          "Your personal budget is visible only to you. Room members and Admins cannot see it.",
           "We do not sell your personal data. We never share financial data, receipts, Room names or expense details with advertisers, and never use them to target ads.",
           "We disclose data to government agencies, courts or law enforcement only when the law requires it, for example under a court order or a lawful direction under the Information Technology Act, 2000."
         ]
@@ -61,6 +63,7 @@
         "h": "How long we keep data",
         "p": [
           "Room records are kept for two complete calendar months after the cycle they belong to is settled, then deleted from the live database and removed from backups within 30 days. Seven days before, every member receives the records by email; the emailed PDF is your permanent copy.",
+          "Your personal budgets are kept while you have an account, so the app can show your summary and start the next budget. Switching the mode off hides them; deleting your account erases them from the live database at once.",
           "When you delete your account, your sign-in stops immediately; your records stay read-only for two months only for your former Rooms' accounts and disputes, then everything linked to you, including your email address, is deleted.",
           "We may keep a minimum record for longer where a law, court order or ongoing investigation requires it, and only for that purpose."
         ]
