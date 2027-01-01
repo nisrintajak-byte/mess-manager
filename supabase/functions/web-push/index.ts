@@ -84,7 +84,12 @@ export function pushText(kind: string, p: Record<string, unknown>, lang: string)
 }
 
 async function send(notificationId: string) {
-  const { data: job, error } = await db.rpc('web_push_job', { p_notification: notificationId });
+  let { data: job, error } = await db.rpc('web_push_job', { p_notification: notificationId });
+  if (error) {
+    await new Promise((r) => setTimeout(r, 1000));
+    ({ data: job, error } = await db.rpc('web_push_job', { p_notification: notificationId }));
+  }
+  if (error) console.warn(`web_push_job ${notificationId}: ${error.message}`);
   if (error || !job) return { sent: 0 };
   const msg = pushText(job.kind, job.payload ?? {}, job.language ?? 'en');
   const payload = JSON.stringify({
@@ -117,8 +122,9 @@ async function send(notificationId: string) {
 }
 
 /**
- * The phone app (Expo push → Firebase on Android). A settlement that is not acknowledged yet
- * goes as data only: the app posts it itself as a pinned notification (background task).
+ * The phone app (Expo push → Firebase on Android). Every message carries its text, so Android
+ * shows it by itself with the app closed. A settlement used to go as data only and the app had to
+ * post it; a closed app never did (2026-12-31). The app still pins it when it is next opened.
  */
 // deno-lint-ignore no-explicit-any
 async function sendToApp(notificationId: string, job: any, msg: { title: string; body: string }) {
@@ -128,29 +134,27 @@ async function sendToApp(notificationId: string, job: any, msg: { title: string;
   const data: Record<string, string> = { notification_id: notificationId, kind: str(job.kind) };
   for (const k of ['room_id', 'settlement_id', 'expense_id', 'need_id'])
     if (k === 'room_id' ? job.room_id : p[k]) data[k] = str(k === 'room_id' ? job.room_id : p[k]);
-  const messages = tokens.map((to) =>
-    job.sticky === true
-      ? { to, data, priority: 'high', _contentAvailable: true }
-      : {
-          to,
-          title: msg.title,
-          body: msg.body,
-          data,
-          priority: 'high',
-          sound: job.loud === true ? 'need_alert.wav' : 'default',
-          channelId:
-            job.loud === true
-              ? 'need_alert'
-              : String(job.kind).startsWith('settlement') || String(job.kind).includes('payment')
-                ? 'settlement'
-                : 'default',
-        },
-  );
+  const kind = str(job.kind);
+  const messages = tokens.map((to) => ({
+    to,
+    title: msg.title,
+    body: msg.body,
+    data,
+    priority: 'high',
+    sound: job.loud === true ? 'need_alert.wav' : 'default',
+    channelId:
+      job.loud === true
+        ? 'need_alert'
+        : kind.startsWith('settlement') || kind.includes('payment')
+          ? 'settlement'
+          : 'default',
+  }));
   // Projects with Expo "enhanced push security" need an access token (Edge Function secret).
   const expoToken = Deno.env.get('EXPO_ACCESS_TOKEN');
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
   if (expoToken) headers.Authorization = `Bearer ${expoToken}`;
   const errors: string[] = [];
+  const receipts = new Map<string, string>(); // Expo ticket id → phone token
   let ok = 0;
   try {
     const res = await fetch('https://exp.host/--/api/v2/push/send', {
@@ -159,14 +163,18 @@ async function sendToApp(notificationId: string, job: any, msg: { title: string;
       body: JSON.stringify(messages),
     });
     const out = (await res.json().catch(() => ({}))) as {
-      data?: { status?: string; message?: string; details?: { error?: string } }[];
+      data?: { id?: string; status?: string; message?: string; details?: { error?: string } }[];
       errors?: { code?: string; message?: string }[];
     };
     if (!res.ok || out.errors?.length)
-      errors.push(`http ${res.status}: ${(out.errors ?? []).map((e) => `${e.code} ${e.message}`).join('; ')}`);
+      errors.push(
+        `http ${res.status}: ${(out.errors ?? []).map((e) => `${e.code} ${e.message}`).join('; ')}`,
+      );
     for (const [i, ticket] of (Array.isArray(out.data) ? out.data : []).entries()) {
-      if (ticket.status === 'ok') ok++;
-      else {
+      if (ticket.status === 'ok') {
+        ok++;
+        if (ticket.id) receipts.set(ticket.id, tokens[i]);
+      } else {
         errors.push(`${ticket.details?.error ?? 'error'}: ${ticket.message ?? ''}`);
         if (ticket.details?.error === 'DeviceNotRegistered')
           await db.rpc('push_token_gone', { p_token: tokens[i] });
@@ -177,12 +185,72 @@ async function sendToApp(notificationId: string, job: any, msg: { title: string;
   }
   // Without this, a failed phone push left no trace anywhere (Need alert silent, 2026-12-18).
   if (errors.length) console.warn(`expo push ${notificationId} (${job.kind}): ${errors.join(' | ')}`);
+  // deno-lint-ignore no-explicit-any
+  if (receipts.size)
+    (globalThis as any).EdgeRuntime?.waitUntil(checkReceipts(notificationId, kind, receipts, headers));
   return errors.length ? { ok, errors } : ok;
 }
 
+/**
+ * "ok" above only means Expo took the message. Firebase's answer comes a little later as a
+ * receipt: log what it was, and stop using phones where the app is gone.
+ */
+async function checkReceipts(
+  notificationId: string,
+  kind: string,
+  pending: Map<string, string>,
+  headers: Record<string, string>,
+) {
+  let delivered = 0;
+  const errors: string[] = [];
+  for (const waitMs of [10_000, 30_000]) {
+    await new Promise((r) => setTimeout(r, waitMs));
+    try {
+      const res = await fetch('https://exp.host/--/api/v2/push/getReceipts', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ids: [...pending.keys()] }),
+      });
+      const out = (await res.json()) as {
+        data?: Record<string, { status?: string; message?: string; details?: { error?: string } }>;
+      };
+      for (const [id, r] of Object.entries(out.data ?? {})) {
+        const token = pending.get(id);
+        if (!token) continue;
+        pending.delete(id);
+        if (r.status === 'ok') delivered++;
+        else {
+          errors.push(`${r.details?.error ?? 'error'}: ${r.message ?? ''}`);
+          if (r.details?.error === 'DeviceNotRegistered') await db.rpc('push_token_gone', { p_token: token });
+        }
+      }
+    } catch (e) {
+      console.warn(`expo receipts ${notificationId}: ${String(e)}`);
+    }
+    if (!pending.size) break;
+  }
+  const line = `expo receipts ${notificationId} (${kind}): delivered ${delivered}, no answer yet ${pending.size}`;
+  if (errors.length) console.warn(`${line}, failed: ${errors.join(' | ')}`);
+  else console.log(line);
+}
+
+/**
+ * Is the caller our own database? The check itself can fail for a moment (a 401 from the API lost
+ * a payment reminder on 2027-01-01), so only a real "no" refuses the caller.
+ */
+async function callerAllowed(secret: string): Promise<boolean> {
+  for (const waitMs of [0, 500, 2000]) {
+    if (waitMs) await new Promise((r) => setTimeout(r, waitMs));
+    const { data, error } = await db.rpc('worker_check', { p_secret: secret });
+    if (!error) return data === true;
+    console.warn(`worker_check failed: ${error.message}`);
+  }
+  return false;
+}
+
 Deno.serve(async (req) => {
-  const { data: ok } = await db.rpc('worker_check', { p_secret: req.headers.get('x-worker-secret') ?? '' });
-  if (ok !== true) return new Response('forbidden', { status: 403 });
+  if (!(await callerAllowed(req.headers.get('x-worker-secret') ?? '')))
+    return new Response('forbidden', { status: 403 });
   const body = await req.json().catch(() => ({}));
   if (body?.selftest) {
     // encryption + signing work with a made-up browser key

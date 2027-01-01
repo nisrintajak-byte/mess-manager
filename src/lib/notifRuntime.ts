@@ -4,21 +4,20 @@ import { Platform } from 'react-native';
 
 import { navigationRef } from '../navigation/navigationRef';
 import { syncPinnedSettlements } from './pinned';
+import { taskPushKind } from './pushPayload';
 
 /**
  * Phone notification behaviour (native only):
  * - shown even while the app is open;
  * - tapping one opens the right screen;
- * - a settlement push arrives as data only, and the app itself posts the pinned notification
- *   (works with the app closed through a background task).
+ * - a settlement push is shown by Android itself (works with the app closed); the app adds the
+ *   silent pinned notification when it runs.
  */
 export const BG_TASK = 'mm-background-notification';
 
 if (Platform.OS !== 'web') {
   TaskManager.defineTask(BG_TASK, async ({ data }) => {
-    const d = (data ?? {}) as { data?: { kind?: string }; kind?: string };
-    const kind = d.data?.kind ?? d.kind;
-    if (kind === 'settlement_generated') await syncPinnedSettlements(true);
+    if (taskPushKind(data) === 'settlement_generated') await syncPinnedSettlements();
   });
 }
 
@@ -52,7 +51,7 @@ export function startNotificationRuntime(): void {
   Notifications.addNotificationReceivedListener((n) => {
     const d = n.request.content.data as Target | undefined;
     if (d?.kind === 'settlement_generated' && !n.request.identifier.startsWith('settle-'))
-      void syncPinnedSettlements(true);
+      void syncPinnedSettlements();
   });
   Notifications.addNotificationResponseReceivedListener((r) => {
     openTarget((r.notification.request.content.data ?? {}) as Target);

@@ -122,3 +122,4 @@ Later ideas: category budgets, history graph, Room-wide shared budget.
 
 ## 2026-12-22 — Policy goes with the feature (founder)
 When a feature collects or uses new data, the Privacy Policy (4 languages, app + tech.utplgroup.com), LEGAL_VERSION, and the Play Data safety answers are updated as part of that same work, before the AAB is built. The founder does not need to ask for it each time.
+- 2027-01-01 — Settlement push carries its text, like every other push, so Android shows it with the app closed. Before, it went as data only and the app had to post the pinned notification itself; a closed app never did, so members saw the settlement only on opening the app. The app still adds the silent pinned notification when it next runs. The push worker also reads Expo's receipts (Firebase's real answer), logs them, and retries when its own caller check fails for a moment.
