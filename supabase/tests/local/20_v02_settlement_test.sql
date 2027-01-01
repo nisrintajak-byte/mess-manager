@@ -221,6 +221,14 @@ do $$
 declare cur uuid; newc uuid;
 begin
   select cycle_id into cur from public.expenses where id = (select id from adj);
+  -- on the 1st the running cycle has no "yesterday" to close, so it must be refused
+  if (select starts_on from public.cycles where id = cur) = (select today from d) then
+    begin
+      perform public.generate_settlement(cur);
+      raise exception 'early settlement allowed on the first day';
+    exception when others then assert sqlerrm like '%cycle_not_ended%', sqlerrm; end;
+    return;
+  end if;
   perform public.generate_settlement(cur);
   assert (select ends_on from public.cycles where id = cur) = (select today from d) - 1, 'closed up to yesterday';
   select cycle_id into newc from public.expenses where id = (select id from e3);

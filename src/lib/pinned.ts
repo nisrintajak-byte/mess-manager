@@ -40,7 +40,7 @@ function text(net: number, currency: string, decimals: number): string {
 }
 
 /** Show a pinned notification for every open settlement and remove the ones acknowledged. */
-export async function syncPinnedSettlements(alert = false): Promise<void> {
+export async function syncPinnedSettlements(): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     const open = await api.myOpenSettlements();
@@ -61,11 +61,9 @@ export async function syncPinnedSettlements(alert = false): Promise<void> {
           body: `${text(o.net, o.currency, o.decimals)} · ${i18n.t('push.settlementTap')}`,
           sticky: true,
           autoDismiss: false,
-          sound: alert ? 'default' : undefined,
           data: { kind: 'settlement_generated', room_id: o.room_id, settlement_id: o.settlement_id },
         },
-        trigger:
-          Platform.OS === 'android' ? { channelId: alert ? SETTLEMENT_CHANNEL : PINNED_CHANNEL } : null,
+        trigger: Platform.OS === 'android' ? { channelId: PINNED_CHANNEL } : null,
       });
     }
   } catch {
